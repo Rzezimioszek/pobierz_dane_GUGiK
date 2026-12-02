@@ -40,7 +40,7 @@ def _qgis_proxies() -> dict:
     """
     Proxy z ustawień sieci QGIS w formacie `requests`; {} gdy wyłączone albo
     „systemowe” (wtedy `requests` sam czyta proxy systemu / zmiennych środowiska).
-    Najpierw QgsNetworkAccessManager (tak samo w QGIS 3.40 i 4), a gdy go
+    Najpierw QgsNetworkAccessManager (tak samo w QGIS 3 i 4), a gdy go
     nie ma – wpisy proxy/* w ustawieniach.
     """
     try:

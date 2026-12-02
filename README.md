@@ -10,7 +10,7 @@ Wtyczka prowadzi przez trzy kroki – **co pobrać → skąd → jak zapisać** 
 
 ## Wymagania
 
-- QGIS **3.40 LTR** lub nowszy, w tym **QGIS 4** (Qt6)
+- QGIS **3.30** lub nowszy, w tym **QGIS 4** (Qt6)
 - dostęp do internetu; serwer proxy ustawiony w QGIS (*Ustawienia → Opcje → Sieć*) jest używany automatycznie
 - interfejs po polsku albo po angielsku – według języka QGIS (każdy język inny niż polski dostaje wersję angielską)
 
@@ -111,7 +111,7 @@ tools/       budowanie paczki, odświeżanie słownika, tłumaczenia, zapis pró
 QT_QPA_PLATFORM=offscreen python -m pytest tests
 ```
 
-Środowiska QGIS 3.40 i 4.x najprościej postawić z conda-forge, np. `micromamba create -n q4 -c conda-forge qgis pytest requests`.
+Testy przechodzą na QGIS 3.30, 3.34, 3.40 i 4.2. Środowiska najprościej postawić z conda-forge, np. `micromamba create -n q4 -c conda-forge qgis pytest requests`.
 
 **Przed wydaniem:**
 
@@ -126,7 +126,7 @@ Błędy i propozycje: [zgłoszenia na GitHubie](https://github.com/GlownyUrzadGe
 
 ## Historia zmian
 
-Najnowsza wersja: **1.9.19**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
+Najnowsza wersja: **1.9.20**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
 
 ### Co nowego od 1.3.0
 
@@ -142,11 +142,20 @@ Wersje 1.9.x to praktycznie nowa wtyczka – ta sama nazwa i ustawienia, nowy pa
 | **Zapis** | warstwy tymczasowe lub GeoPackage, grupa GUGiK, prefiks nazw, osobne warstwy, metadane pobrania |
 | **Processing** | algorytmy dla TERYT, zasięgu warstwy i listy ID |
 | **Język i sieć** | interfejs po polsku i angielsku; proxy z ustawień QGIS |
-| **Wymagania** | QGIS 3.40 LTR lub nowszy, pełna zgodność z QGIS 4 |
+| **Wymagania** | QGIS 3.30 lub nowszy, pełna zgodność z QGIS 4 |
 
 ### 1.9 — nowa wtyczka, droga do 2.0
 
 <details open>
+<summary><b>1.9.20</b> – Działa znowu w QGIS 3.30–3.36</summary>
+
+- **Poprawka:** w QGIS 3.30–3.36 (np. 3.34 LTR) każdy zapis warstwy kończył się błędem „`QgsField()`: arguments did not match any overloaded call … unexpected type 'Type'” – typ pola podawany jest teraz w postaci, którą rozumie dana wersja QGIS (`QVariant` przed 3.38, `QMetaType` od 3.38)
+- **Poprawka:** zakres „Warstwa” w QGIS 3.30–3.32 (filtr warstw poligonowych)
+- Minimalna wersja QGIS: 3.30; testy automatyczne na QGIS 3.30, 3.34, 3.40 i 4.2
+
+</details>
+
+<details>
 <summary><b>1.9.19</b> – Obiekty na mapie w trakcie pobierania</summary>
 
 - Obiekty pojawiają się na mapie w trakcie pobierania: pierwsza porcja od razu, kolejne co ok. 2 s (obiekty przygotowywane w tle, w głównym wątku tylko dopisanie); usługi powiatowe – każda gotowa warstwa od razu
