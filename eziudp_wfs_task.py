@@ -426,6 +426,26 @@ def _read_direct(
 # Główne zadanie QgsTask
 # ---------------------------------------------------------------------------
 
+def _unique_field(features: list) -> Optional[str]:
+    """gml_id, gdy usługa je podaje – kolejne pobranie tego samego powiatu pomija obiekty już w warstwie."""
+    first = features[0]["attrs"] if features else {}
+    return "gml_id" if first.get("gml_id") not in (None, "") else None
+
+
+def _prepare(features: list, geom_type: str, fields, unique: Optional[str], label: str):
+    """
+    QgsFeature budowane w wątku roboczym (parsowanie geometrii, konwersja atrybutów) –
+    w głównym wątku zostaje samo dodanie do warstwy, więc QGIS nie zamiera przy dużym powiecie.
+    Przy błędzie None: zapis zbuduje obiekty sam, jak dawniej.
+    """
+    try:
+        return layers.prepare(features, geom_type, unique_field=unique, label=label, fields=fields)
+    except Exception as exc:
+        QgsMessageLog.logMessage(f"[EziudpWfsTask] {label}: przygotowanie w tle nieudane: {exc}",
+                                 LOG_TAG, Qgis.MessageLevel.Warning)
+        return None
+
+
 class EziudpWfsTask(QgsTask):
     """
     Pobiera wybrane warstwy z usług powiatowych; osobna warstwa na powiat × typ
@@ -504,8 +524,7 @@ class EziudpWfsTask(QgsTask):
         try:
             # Kolejne pobranie tego samego powiatu (np. inna gmina) dopisuje się
             # do warstwy; gml_id pomija obiekty, które już w niej są.
-            first = item["features"][0]["attrs"] if item["features"] else {}
-            unique = "gml_id" if first.get("gml_id") not in (None, "") else None
+            unique = item.get("unique", _unique_field(item["features"]))
             base = item["name"]
             if base not in self.names:
                 self.names[base] = (layers.unique_name(base, gpkg_path=self.output.gpkg_path)
@@ -513,7 +532,8 @@ class EziudpWfsTask(QgsTask):
             vl = layers.write(item["features"], self.names[base], item["geom_type"], unique,
                               style=item["style"], load_style=self.output.load_style,
                               fields=item["fields"], gpkg_path=self.output.gpkg_path,
-                              info=item.get("info"), group=self.output.prefix)
+                              info=item.get("info"), group=self.output.prefix,
+                              prepared=item.get("prepared"))
             if vl is not None and vl not in self._report.written:
                 self._report.written.append(vl)
         except Exception as exc:
@@ -658,9 +678,12 @@ class EziudpWfsTask(QgsTask):
             f"[EziudpWfsTask] TERYT {teryt} '{wfs_layer_name}' WFS {version}: {count} obiektów → '{layer_name}'",
             LOG_TAG, Qgis.MessageLevel.Info)
         if features:
-            self.item_ready.emit({"name": layer_name, "fields": fields,
+            unique = _unique_field(features)
+            prepared = _prepare(features, geom_type, fields, unique, layer_name)
+            self.item_ready.emit({"name": layer_name,
+                                  "fields": prepared.fields if prepared is not None else fields,
                                   "geom_type": geom_type, "style": style_name,
-                                  "features": features,
+                                  "features": features, "unique": unique, "prepared": prepared,
                                   "info": {"url": wfs_url, "typename": wfs_layer_name,
                                            "scope": self.scope_text or f"TERYT {teryt} (EZiUDP)"}})
         self._count += count

@@ -41,9 +41,11 @@ Zaznacz warstwy na liście albo wpisz fragment nazwy w polu wyszukiwania.
 |---|---|
 | **Jednostka** | województwo, powiat, gmina albo obręb – z list albo przez wpisanie kodu TERYT lub nazwy. Lista obrębów gminy pochodzi z ULDK, więc jest aktualna. |
 | **Mapa** | bieżący widok, narysowany prostokąt albo dowolny wielokąt (lewy klik dodaje wierzchołek, prawy klik / dwuklik / Enter kończy, Backspace cofa, Esc anuluje) |
-| **Warstwa** | obiekty warstwy poligonowej (lub tylko zaznaczone); wynik jest przycinany dokładnie do ich kształtu |
+| **Warstwa** | obiekty warstwy – poligony, linie lub punkty (albo tylko zaznaczone), opcjonalnie z **buforem** w metrach, np. działki w pasie 50 m od projektowanej drogi; wynik jest przycinany dokładnie do zakresu |
 | **ID** | lista identyfikatorów, np. działek `146501_1.0001.23`; działają symbole `*` i `?` |
-| **Obręb** | nazwa albo kod obrębu i numery działek |
+| **Działka** | nazwa albo kod obrębu i numer działki – albo **adres** (np. `Warszawa, Wspólna 2`): punkt adresowy z usługi geokodowania GUGiK, identyfikator działki z ULDK, dane z usługi zbiorczej |
+
+**Działka z mapy bez panelu:** ikona ![działka](icons/dzialka_punkt.svg) *Pobierz działkę wskazaną na mapie* na pasku narzędzi włącza narzędzie mapy – każde kliknięcie pobiera działkę w tym miejscu. ULDK podaje tylko jej identyfikator, a dane z pełnymi atrybutami pochodzą z usługi zbiorczej EGiB. Działki trafiają do jednej warstwy (bez powtórzeń), zgodnie z ustawieniami zapisu z kroku 3.
 
 Wybrany zakres podświetla się na mapie, zanim cokolwiek zostanie pobrane. Kod TERYT spoza słownika wtyczki (np. nowy obręb) też działa – sprawdza go granica z PRG.
 
@@ -88,7 +90,7 @@ Działa to tak samo jak dla usług zbiorczych: zakres wybierasz w kroku 2 (jedno
 W *Przyborniku Processing → Pobierz dane GUGiK* są trzy algorytmy do modeli, trybu wsadowego i skryptów:
 
 - **Pobierz dla jednostki (TERYT)** – z opcjami „Dokładna granica” i „Dołącz obiekty styczne do granicy”; gmina także jako 7 cyfr (`1465011`)
-- **Pobierz dla zasięgu warstwy**
+- **Pobierz dla zasięgu warstwy** – poligony, linie lub punkty, z opcjonalnym buforem [m]
 - **Pobierz według listy identyfikatorów** (z tekstu albo z pola tabeli)
 
 Z wiersza poleceń:
@@ -130,7 +132,7 @@ Błędy i propozycje: [zgłoszenia na GitHubie](https://github.com/GlownyUrzadGe
 
 ## Historia zmian
 
-Najnowsza wersja: **1.9.21**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
+Najnowsza wersja: **1.9.22**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
 
 ### Co nowego od 1.3.0
 
@@ -139,7 +141,7 @@ Wersje 1.9.x to praktycznie nowa wtyczka – ta sama nazwa i ustawienia, nowy pa
 | Obszar | Co się zmieniło |
 |---|---|
 | **Panel** | trzy kroki: co pobrać → skąd → jak zapisać; wszystkie pobierania w tle, z anulowaniem i ponawianiem nieudanych zapytań |
-| **Zakres** | jednostka z aktualną listą obrębów z ULDK, widok mapy, prostokąt, dowolny wielokąt, warstwa, lista ID, obręb i numer działki |
+| **Zakres** | jednostka z aktualną listą obrębów z ULDK, widok mapy, prostokąt, dowolny wielokąt, warstwa (także linie i punkty, z buforem), lista ID, obręb i numer działki, adres; działka kliknięciem na mapie |
 | **Pobieranie** | kaflami – bez luk w danych; obiekty pojawiają się na mapie w trakcie pobierania |
 | **Usługi powiatowe** | EZiUDP w tych samych trzech krokach, z użytkami gruntowymi i konturami klasyfikacyjnymi EGiB |
 | **Skorowidze** | arkusze na mapie, wybór kliknięciem, filtry rocznika i typu, rozmiar plików |
@@ -151,6 +153,16 @@ Wersje 1.9.x to praktycznie nowa wtyczka – ta sama nazwa i ustawienia, nowy pa
 ### 1.9 — nowa wtyczka, droga do 2.0
 
 <details open>
+<summary><b>1.9.22</b> – Działka kliknięciem na mapie i po adresie, bufor wokół linii i punktów</summary>
+
+- **Nowa ikona na pasku narzędzi** „Pobierz działkę wskazaną na mapie” – działa bez otwierania panelu: klik na mapie → identyfikator działki z ULDK (`GetParcelByXY`) → dane z pełnymi atrybutami z usługi zbiorczej EGiB. Narzędzie zostaje aktywne, kolejne działki dopisują się do tej samej warstwy bez powtórzeń, pobrana działka miga na mapie
+- **Działka po adresie:** zakładka *Obręb* nazywa się teraz *Działka* i ma przełącznik „Obręb i numer / Adres”; adres → punkt adresowy z usługi geokodowania GUGiK (UUG) → identyfikator z ULDK → dane z usług zbiorczych (EGiB, RCN). Gdy pasuje kilka adresów, wybiera się właściwy z listy
+- **Zakres „Warstwa”:** także warstwy liniowe i punktowe oraz **bufor w metrach** (zapamiętywany) – np. działki w pasie 50 m od drogi; punkt lub linia bez bufora daje obiekty, które przecina. Dotyczy też usług powiatowych, skorowidzów i algorytmu Processing „Pobierz dla zasięgu warstwy” (parametr `BUFFER`)
+- **Usługi powiatowe:** obiekty przygotowywane w wątku roboczym, w głównym wątku zostaje samo dodanie do warstwy (także do GeoPackage)
+
+</details>
+
+<details>
 <summary><b>1.9.21</b> – Bez obiektów stycznych do granicy, dokładny kształt dużych jednostek</summary>
 
 - **Zakres:** pobierane są obiekty leżące w zakresie lub częściowo w nim; obiekty tylko styczne do granicy (sąsiednie gminy, powiaty i obręby z PRG, działki sąsiadów nachodzące na granicę o ułamki m²) są pomijane – tolerancja 0,5 m. Dotyczy jednostki, wielokąta, warstwy i usług powiatowych

@@ -7,14 +7,17 @@ Wszystkie geometrie w EPSG:2180.
 import re
 from typing import Optional
 
-from qgis.core import QgsGeometry
+from qgis.core import QgsGeometry, QgsWkbTypes
 
 from . import filters, log
 from .catalog import Source
 from .tasks import Query
+from ..qt_compat import GEOM_POLYGON
 
 ID_BATCH = 10            # identyfikatorów w jednym zapytaniu
 MAX_EXACT_COORDS = 100   # do tylu wierzchołków filtr ma dokładny kształt
+MIN_BUFFER = 0.01        # [m] punkt / linia bez bufora: wąski pas, w który trafiają przecinane obiekty
+BUFFER_SEGMENTS = 8      # odcinków na ćwiartkę łuku bufora
 
 
 def normalize_teryt(text: str) -> str:
@@ -51,6 +54,26 @@ def bounded_spatial(geom_field: str, g: QgsGeometry) -> str:
     if hull.constGet().nCoordinates() <= MAX_EXACT_COORDS:
         return filters.spatial(geom_field, hull.asWkt(), use_bbox=False)
     return filters.spatial(geom_field, g.asWkt(), use_bbox=True)
+
+
+def scope_geometries(geoms: list, distance: float = 0.0) -> list:
+    """
+    Geometrie zakresu z obiektów warstwy (EPSG:2180) z buforem `distance` metrów.
+    Punkty i linie bez bufora dostają bufor MIN_BUFFER – zapytanie i przycięcie
+    zawsze działają na poligonach, a wynik to obiekty, które punkt / linia przecina.
+    Puste geometrie są pomijane.
+    """
+    out = []
+    for g in geoms:
+        if g is None or g.isNull() or g.isEmpty():
+            continue
+        polygon = QgsWkbTypes.geometryType(g.wkbType()) == GEOM_POLYGON
+        d = distance if distance > 0 else (0.0 if polygon else MIN_BUFFER)
+        if d > 0:
+            g = g.buffer(d, BUFFER_SEGMENTS)
+        if g is not None and not g.isNull() and not g.isEmpty():
+            out.append(g)
+    return out
 
 
 def geometry_queries(source: Source, geoms: list, label: str) -> list:

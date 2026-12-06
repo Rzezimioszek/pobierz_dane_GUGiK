@@ -10,7 +10,7 @@ from qgis.core import (
     QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsFeatureSink, QgsProcessing,
     QgsProcessingAlgorithm, QgsProcessingException, QgsProcessingParameterBoolean,
     QgsProcessingParameterEnum, QgsProcessingParameterFeatureSink,
-    QgsProcessingParameterFeatureSource, QgsProcessingParameterField,
+    QgsProcessingParameterFeatureSource, QgsProcessingParameterField, QgsProcessingParameterNumber,
     QgsProcessingParameterString, QgsWkbTypes,
 )
 from qgis.PyQt.QtGui import QIcon
@@ -192,6 +192,7 @@ class DownloadTeryt(_DownloadAlgorithm):
 
 class DownloadLayer(_DownloadAlgorithm):
     INPUT = "INPUT"
+    BUFFER = "BUFFER"
 
     def name(self):
         return "pobierz_warstwa"
@@ -200,15 +201,19 @@ class DownloadLayer(_DownloadAlgorithm):
         return tr("Pobierz dla zasięgu warstwy")
 
     def shortHelpString(self):
-        return tr("Pobiera obiekty przecinające poligony warstwy wejściowej (każdy poligon to osobne "
-                  "zapytanie). Wynik jest przycięty dokładnie do poligonów. „Tylko zaznaczone” "
+        return tr("Pobiera obiekty przecinające obiekty warstwy wejściowej – poligony, linie lub punkty "
+                  "(każdy obiekt to osobne zapytanie). Bufor [m] poszerza zakres, np. działki w pasie "
+                  "50 m od drogi. Wynik jest przycięty dokładnie do zakresu. „Tylko zaznaczone” "
                   "w parametrze warstwy ogranicza zakres do zaznaczonych obiektów.")
 
     def initAlgorithm(self, config=None):
         self._add_source_param()
         self.addParameter(QgsProcessingParameterFeatureSource(
-            self.INPUT, tr("Zasięg (warstwa poligonowa)"),
-            [QgsProcessing.SourceType.TypeVectorPolygon]))
+            self.INPUT, tr("Zasięg (poligony, linie lub punkty)"),
+            [QgsProcessing.SourceType.TypeVectorAnyGeometry]))
+        self.addParameter(QgsProcessingParameterNumber(
+            self.BUFFER, tr("Bufor [m]"), QgsProcessingParameterNumber.Type.Double,
+            defaultValue=0.0, minValue=0.0, maxValue=10000.0))
         self._add_output_param()
 
     def _queries(self, source, parameters, context, feedback):
@@ -224,6 +229,7 @@ class DownloadLayer(_DownloadAlgorithm):
             if src.sourceCrs() != CRS_2180:
                 g.transform(xform)
             geoms.append(g)
+        geoms = scope_mod.scope_geometries(geoms, self.parameterAsDouble(parameters, self.BUFFER, context))
         if len(geoms) > 100:
             feedback.pushWarning(tr("Obiektów zasięgu: ") + str(len(geoms))
                                  + tr(" – każdy to osobne zapytanie, może to potrwać."))

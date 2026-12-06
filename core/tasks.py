@@ -346,6 +346,46 @@ class BoundaryTask(QgsTask):
         self.done.emit(self.geometry if ok else None)
 
 
+class LookupTask(QgsTask):
+    """
+    Krótkie zapytanie w tle (ULDK, geokodowanie): `fn(session)` w wątku roboczym,
+    `done(wynik)` w głównym – None przy błędzie (komunikat w `error`).
+    """
+    done = pyqtSignal(object)
+
+    def __init__(self, description: str, fn):
+        super().__init__(description, QgsTask.Flag.CanCancel)
+        self.fn = fn
+        self.session = net.make_session()
+        self.value = None
+        self.error = None
+
+    def run(self) -> bool:
+        try:
+            self.value = self.fn(self.session)
+        except Exception as exc:
+            self.error = exc
+            log.warning(f"[Wyszukiwanie] {self.description()}: {exc}")
+            return False
+        return True
+
+    def finished(self, ok: bool) -> None:
+        _close(self.session)
+        self.done.emit(self.value if ok else None)
+
+
+def parcel_at(x: float, y: float) -> "LookupTask":
+    """Identyfikator działki w punkcie (EPSG:2180) z ULDK; done('' gdy brak działki)."""
+    from . import uldk
+    return LookupTask(tr("ULDK: działka w punkcie"), lambda s: uldk.parcel_id_at(s, x, y))
+
+
+def address_search(text: str) -> "LookupTask":
+    """Punkty adresowe dla adresu z usługi geokodowania GUGiK; done([geocode.Address])."""
+    from . import geocode
+    return LookupTask(tr("Wyszukiwanie adresu: ") + text, lambda s: geocode.find(s, text))
+
+
 class SkorowidzSearchTask(QgsTask):
     """
     Szuka arkuszy w skorowidzu dla listy warstw (np. roczników) i geometrii.

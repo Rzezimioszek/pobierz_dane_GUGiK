@@ -9,6 +9,7 @@ from qgis.core import Qgis, QgsGeometry
 
 from . import tr
 from ..core import tasks
+from ..core.scope import scope_geometries
 from ..eziudp_wfs_task import AVAILABLE_LAYERS_BY_KEY, EziudpWfsTask
 from ..powiaty_index import PowiatyIndex
 
@@ -69,8 +70,8 @@ def start(dock, sel, scope, out) -> None:
         geom = dock._to_2180(scope.geom)
     else:
         feats = scope.layer.selectedFeatures() if scope.selected_only else scope.layer.getFeatures()
-        parts = [dock._to_2180(f.geometry(), scope.layer.crs()) for f in feats
-                 if f.hasGeometry() and not f.geometry().isEmpty()]
+        parts = scope_geometries([dock._to_2180(f.geometry(), scope.layer.crs()) for f in feats
+                                  if f.hasGeometry() and not f.geometry().isEmpty()], scope.buffer)
         geom = QgsGeometry.unaryUnion(parts) if parts else QgsGeometry()
     if geom.isEmpty():
         dock.notify(tr("Zakres jest pusty."), Qgis.MessageLevel.Warning)

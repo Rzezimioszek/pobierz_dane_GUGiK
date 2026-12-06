@@ -975,3 +975,79 @@ def test_raster_gets_prefix_and_subgroup(dock, tmp_path):
     group = QgsProject.instance().layerTreeRoot().findGroup("GUGiK").findGroup("ProjektA")
     assert group.findLayer(lyr.id()) is not None
     dock.output.ed_prefix.clear()
+
+
+def test_line_layer_with_buffer(dock):
+    """Warstwa liniowa: bez bufora działki przecinane linią, z buforem – w pasie wokół niej."""
+    from qgis.core import QgsFeature, QgsGeometry, QgsProject, QgsSettings, QgsVectorLayer
+    line = QgsVectorLayer("LineString?crs=epsg:2180", "droga", "memory")
+    f = QgsFeature()
+    f.setGeometry(QgsGeometry.fromWkt("LINESTRING(283990 366005, 284020 366005)"))
+    line.dataProvider().addFeatures([f])
+    QgsProject.instance().addMapLayer(line)
+    dock.sources.select_labels(["dzialki (EGIB)"])
+    dock.scope.tabs.setCurrentIndex(ScopeTab.LAYER)
+    dock.scope.cmb_layer.setLayer(line)
+    assert dock.scope.cmb_layer.currentLayer() is line      # lista przyjmuje linie
+    dock.scope.spin_buffer.setValue(0)
+    assert dock.btn_download.isEnabled()
+    dock.start()
+    _wait(dock)
+    assert _layer("Dzialki").featureCount() == 1             # tylko działka, którą linia przecina
+    QgsProject.instance().removeMapLayer(_layer("Dzialki").id())
+    dock.scope.spin_buffer.setValue(40)
+    assert QgsSettings().value("pobierz_dane_GUGiK/layer_buffer", type=float) == 40
+    scope = dock.scope.scope()
+    assert scope.buffer == 40 and "bufor 40 m" in scope.describe()
+    dock.start()
+    _wait(dock)
+    # działki 10×10 m co 20 m na północ od linii (N 366005): pas 40 m sięga do N 366045 → działki 0, 1, 2
+    assert _layer("Dzialki").featureCount() == 3
+
+
+def test_address_finds_parcel_through_uldk(dock, monkeypatch):
+    from qgis.core import QgsSettings
+    tasks = importlib.import_module(f"{PLUGIN_NAME}.core.tasks")
+    geocode = importlib.import_module(f"{PLUGIN_NAME}.core.geocode")
+    found = [geocode.Address("Złotoryja, Rynek 1", 284005, 366005, "022602", "dolnośląskie"),
+             geocode.Address("Złotoryja, Rynek 1A", 284005, 366025, "022602", "dolnośląskie")]
+    asked, points = [], []
+    monkeypatch.setattr(tasks, "address_search", lambda text: asked.append(text) or tasks.LookupTask(
+        "adres", lambda s: found))
+    monkeypatch.setattr(tasks, "parcel_at", lambda x, y: points.append((x, y)) or tasks.LookupTask(
+        "ULDK", lambda s: "022602_1.0003.1"))
+    monkeypatch.setattr(dock, "_choose", lambda title, prompt, items: items.index(
+        "Złotoryja, Rynek 1A – dolnośląskie"))
+    queries = []
+    real = dock._download
+    monkeypatch.setattr(dock, "_download", lambda s, qs, *a, **k: queries.extend(qs) or real(s, qs, *a, **k))
+    dock.sources.select_labels(["budynki (EGIB)"])
+    dock.scope.tabs.setCurrentIndex(ScopeTab.OBREB)
+    dock.scope.rb_parcel_address.setChecked(True)
+    assert not dock.scope.txt_obreb.isVisibleTo(dock.scope) and dock.scope.txt_address.isVisibleTo(dock.scope)
+    assert not dock.btn_download.isEnabled() and "adres" in dock.hint.text()
+    dock.scope.txt_address.setText("Złotoryja, Rynek 1")
+    assert not dock.btn_download.isEnabled() and "działek" in dock.hint.text()
+    dock.sources.select_labels(["dzialki (EGIB)"])
+    assert dock.btn_download.isEnabled()
+    assert QgsSettings().value("pobierz_dane_GUGiK/parcel_mode") == "address"
+    dock.start()
+    _wait(dock)
+    assert asked == ["Złotoryja, Rynek 1"] and points == [(284005, 366025)]   # wybrany drugi adres
+    [q] = queries
+    assert "022602_1.0003.1" in q.filter_xml and "PropertyIsEqualTo" in q.filter_xml
+    assert _layer("Dzialki") is not None
+    assert any("działka 022602_1.0003.1" in r.result.text() for r in _rows(dock))
+
+
+def test_address_without_result_explains(dock, monkeypatch):
+    tasks = importlib.import_module(f"{PLUGIN_NAME}.core.tasks")
+    monkeypatch.setattr(tasks, "address_search", lambda text: tasks.LookupTask("adres", lambda s: []))
+    dock.sources.select_labels(["dzialki (EGIB)"])
+    dock.scope.tabs.setCurrentIndex(ScopeTab.OBREB)
+    dock.scope.rb_parcel_address.setChecked(True)
+    dock.scope.txt_address.setText("Nieistniejąca 1")
+    dock.start()
+    _wait(dock)
+    assert _layer("Dzialki") is None
+    assert any("Nie znaleziono adresu" in r.result.text() for r in _rows(dock))

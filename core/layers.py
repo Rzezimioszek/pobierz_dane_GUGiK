@@ -390,6 +390,7 @@ class Prepared:
     fields: QgsFields
     features: list          # QgsFeature w schemacie `fields`
     keys: list              # wartość pola unikalnego dla każdego obiektu (albo None)
+    geom_type: str = ""     # typ geometrii, dla którego przygotowano obiekty (np. MultiPolygon)
 
 
 def prepare(features: list, geom_type: str, numeric: Optional[dict] = None,
@@ -404,12 +405,37 @@ def prepare(features: list, geom_type: str, numeric: Optional[dict] = None,
     out = make_features(features, fields, is_multi, unique_field, label=label)
     idx = fields.indexOf(unique_field) if unique_field else -1
     keys = [f.attribute(idx) for f in out] if idx >= 0 else [None] * len(out)
-    return Prepared(fields, out, keys)
+    return Prepared(fields, out, keys, geom_type)
 
 
 def _same_schema(a: QgsFields, b: QgsFields) -> bool:
     return a.count() == b.count() and all(
         a.at(i).name() == b.at(i).name() and a.at(i).type() == b.at(i).type() for i in range(a.count()))
+
+
+def _fit_prepared(layer_fields: QgsFields, pk: set, prepared: Prepared) -> Optional[list]:
+    """
+    Obiekty z `prepared` w schemacie warstwy albo None, gdy schematy się różnią.
+    Warstwa GeoPackage ma dodatkowo klucz (fid) – obiekty dostają w tym miejscu puste
+    pole (wartość nada dostawca); geometria i atrybuty są przepisywane bez parsowania.
+    """
+    if not pk:
+        return prepared.features if _same_schema(layer_fields, prepared.fields) else None
+    rest = QgsFields()
+    for i in range(layer_fields.count()):
+        if i not in pk:
+            rest.append(layer_fields.at(i))
+    if not _same_schema(rest, prepared.fields):
+        return None
+    out = []
+    n = layer_fields.count()
+    for f in prepared.features:
+        values = iter(f.attributes())
+        feat = QgsFeature(layer_fields)
+        feat.setGeometry(f.geometry())
+        feat.setAttributes([None if i in pk else next(values) for i in range(n)])
+        out.append(feat)
+    return out
 
 
 def schema_for(features: list, numeric: Optional[dict] = None) -> QgsFields:
@@ -470,11 +496,14 @@ def write(features: list, layer_name: str, geom_type: str,
         add_to_project(vl, project, group)
 
     pk = set(vl.dataProvider().pkAttributeIndexes())
-    if prepared is not None and not pk and _same_schema(vl.fields(), prepared.fields) \
-            and QgsWkbTypes.isMultiType(vl.wkbType()):
+    ready = None
+    if prepared is not None and QgsWkbTypes.isMultiType(vl.wkbType()) == QgsWkbTypes.isMultiType(
+            QgsWkbTypes.parseType(prepared.geom_type or "MultiPolygon")):
+        ready = _fit_prepared(vl.fields(), pk, prepared)
+    if ready is not None:
         # szybka ścieżka: obiekty gotowe z wątku roboczego, tu tylko duplikaty i dodanie
         out, new_keys = [], set()
-        for f, k in zip(prepared.features, prepared.keys):
+        for f, k in zip(ready, prepared.keys):
             if k in (None, ""):
                 out.append(f)
             elif k not in seen and k not in new_keys:

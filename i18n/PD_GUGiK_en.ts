@@ -14,23 +14,23 @@
         <translation> (no response)</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="693"/>
+        <location filename="../ui/dock.py" line="759"/>
         <source> (mogą nie być jeszcze opublikowane)</source>
         <translation> (may not be published yet)</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="698"/>
+        <location filename="../ui/dock.py" line="764"/>
         <source> (może nie być jeszcze opublikowany).</source>
         <translation> (may not be published yet).</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="652"/>
-        <location filename="../ui/eziudp.py" line="158"/>
+        <location filename="../ui/dock.py" line="718"/>
+        <location filename="../ui/eziudp.py" line="159"/>
         <source> (ponowienie)</source>
         <translation> (retry)</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="750"/>
+        <location filename="../ui/dock.py" line="816"/>
         <source> (wczytano je na mapę).</source>
         <translation> (they were loaded onto the map).</translation>
     </message>
@@ -40,17 +40,22 @@
         <translation> (the algorithm output holds lines only).</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="618"/>
+        <location filename="../ui/widgets.py" line="468"/>
+        <source> + bufor </source>
+        <translation> + buffer </translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="684"/>
         <source> Dla całego powiatu lub województwa szybsza jest paczka opendata (zakładka „Jednostka”).</source>
         <translation> For a whole county or voivodeship the opendata package is faster (“Unit” tab).</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="728"/>
+        <location filename="../ui/widgets.py" line="748"/>
         <source> To dużo: rozważ połączenie obiektów albo zakres „Jednostka”.</source>
         <translation> That is a lot: consider merging the features or using the “Unit” scope.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="393"/>
+        <location filename="../ui/dock.py" line="398"/>
         <source> Zadania z problemami: </source>
         <translation> Tasks with problems: </translation>
     </message>
@@ -60,12 +65,12 @@
         <translation> sheets</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="466"/>
+        <location filename="../ui/widgets.py" line="469"/>
         <source> identyfikatorów</source>
         <translation> identifiers</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="496"/>
+        <location filename="../ui/dock.py" line="503"/>
         <source> jest już w folderze – wczytano warstw: </source>
         <translation> is already in the folder – layers loaded: </translation>
     </message>
@@ -81,22 +86,22 @@
         <translation> features</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="385"/>
+        <location filename="../ui/dock.py" line="390"/>
         <source> obiektów w warstwach: </source>
         <translation> features in layers: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="521"/>
+        <location filename="../ui/dock.py" line="528"/>
         <source> obiektów – każdy to osobne zapytanie. Kontynuować?</source>
         <translation> features – each one is a separate query. Continue?</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="616"/>
+        <location filename="../ui/dock.py" line="682"/>
         <source> obiektów – pobieranie potrwa długo i zajmie dużo pamięci.</source>
         <translation> features – the download will take long and use a lot of memory.</translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="141"/>
+        <location filename="../ui/eziudp.py" line="142"/>
         <source> obiektów → </source>
         <translation> features → </translation>
     </message>
@@ -111,37 +116,37 @@
         <translation> · county</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="768"/>
+        <location filename="../ui/dock.py" line="834"/>
         <source> · w kolejce: </source>
         <translation> · queued: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="588"/>
+        <location filename="../ui/widgets.py" line="593"/>
         <source> – aktualna lista z ULDK</source>
         <translation> – current list from ULDK</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="229"/>
+        <location filename="../processing/algorithms.py" line="235"/>
         <source> – każdy to osobne zapytanie, może to potrwać.</source>
         <translation> – each one is a separate query, this may take a while.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="726"/>
+        <location filename="../ui/widgets.py" line="746"/>
         <source> – każdy to osobne zapytanie.</source>
         <translation> – each one is a separate query.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="570"/>
+        <location filename="../ui/widgets.py" line="575"/>
         <source> – sprawdzam aktualną listę w ULDK…</source>
         <translation> – checking the current list in ULDK…</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="393"/>
+        <location filename="../ui/dock.py" line="398"/>
         <source> – szczegóły w panelu.</source>
         <translation> – details in the panel.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="816"/>
+        <location filename="../ui/widgets.py" line="885"/>
         <source> – zostanie użyty bez sprawdzania.</source>
         <translation> – it will be used without checking.</translation>
     </message>
@@ -170,44 +175,59 @@
         <translation>- whole municipality -</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="813"/>
+        <location filename="../ui/widgets.py" line="882"/>
         <source>. Nowy obręb? Wpisz jego kod, np. 146501_1.0001.</source>
         <translation>. A new cadastral district? Type its code, e.g. 146501_1.0001.</translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="149"/>
+        <location filename="../ui/eziudp.py" line="150"/>
         <source>1 problem: </source>
         <translation>1 problem: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="641"/>
+        <location filename="../ui/dock.py" line="707"/>
         <source>1 zapytanie nie powiodło się</source>
         <translation>1 query failed</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="592"/>
+        <location filename="../ui/widgets.py" line="597"/>
         <source>; część jednostek bez odpowiedzi</source>
         <translation>; some units did not respond</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="692"/>
+        <location filename="../ui/dock.py" line="758"/>
         <source>; niedostępne roczniki: </source>
         <translation>; unavailable years: </translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="95"/>
-        <location filename="../ui/widgets.py" line="1113"/>
-        <location filename="../ui/widgets.py" line="1121"/>
+        <location filename="../ui/widgets.py" line="813"/>
+        <source>Adres</source>
+        <translation>Address</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="847"/>
+        <source>Adres (miejscowość, ulica i numer):</source>
+        <translation>Address (town, street and number):</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="570"/>
+        <source>Adres: </source>
+        <translation>Address: </translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="589"/>
+        <location filename="../ui/dock.py" line="579"/>
+        <location filename="../ui/dock.py" line="603"/>
         <source>Anulowano.</source>
         <translation>Cancelled.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1012"/>
+        <location filename="../ui/widgets.py" line="1084"/>
         <source>Anuluj</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1161"/>
+        <location filename="../ui/widgets.py" line="1233"/>
         <source>Anuluj wszystkie</source>
         <translation>Cancel all</translation>
     </message>
@@ -222,18 +242,18 @@
         <translation>Sheets: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="617"/>
+        <location filename="../ui/widgets.py" line="622"/>
         <source>Bieżący widok mapy</source>
         <translation>Current map view</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="695"/>
+        <location filename="../ui/dock.py" line="761"/>
         <source>Brak arkuszy w tym zakresie.</source>
         <translation>No sheets in this scope.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="637"/>
-        <location filename="../ui/eziudp.py" line="147"/>
+        <location filename="../ui/dock.py" line="703"/>
+        <location filename="../ui/eziudp.py" line="148"/>
         <source>Brak obiektów w tym zakresie.</source>
         <translation>No features in this scope.</translation>
     </message>
@@ -243,7 +263,7 @@
         <translation>No connection to the server – </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="697"/>
+        <location filename="../ui/dock.py" line="763"/>
         <source>Brak rocznika w usłudze: </source>
         <translation>Year not available in the service: </translation>
     </message>
@@ -273,13 +293,28 @@
         <translation>Buildings and related objects (BDOT500)</translation>
     </message>
     <message>
+        <location filename="../processing/algorithms.py" line="215"/>
+        <source>Bufor [m]</source>
+        <translation>Buffer [m]</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="719"/>
+        <source>Bufor:</source>
+        <translation>Buffer:</translation>
+    </message>
+    <message>
         <location filename="../core/net.py" line="148"/>
         <source>Błąd certyfikatu SSL serwera – sieć firmowa może podmieniać certyfikaty; skontaktuj się z administratorem sieci.</source>
         <translation>Server SSL certificate error – a corporate network may be replacing certificates; contact your network administrator.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="635"/>
-        <location filename="../ui/dock.py" line="699"/>
+        <location filename="../ui/quick_parcel.py" line="144"/>
+        <source>Błąd usługi zbiorczej EGiB: </source>
+        <translation>National EGiB service error: </translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="701"/>
+        <location filename="../ui/dock.py" line="765"/>
         <source>Błąd: </source>
         <translation>Error: </translation>
     </message>
@@ -289,7 +324,7 @@
         <translation>A whole voivodeship over WFS can take very long – consider the opendata package from the plugin panel.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="907"/>
+        <location filename="../ui/widgets.py" line="979"/>
         <source>Cały powiat:</source>
         <translation>Whole county:</translation>
     </message>
@@ -324,12 +359,12 @@
         <translation>For sheet indexes choose the scope: a unit, the map or a layer.</translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="21"/>
+        <location filename="../ui/eziudp.py" line="22"/>
         <source>Dla usług powiatowych wybierz zakres: jednostkę, mapę albo warstwę.</source>
         <translation>For county services choose the scope: a unit, the map or a layer.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="286"/>
+        <location filename="../ui/dock.py" line="291"/>
         <source>Dla województwa dane EGiB/RCN pobierane są jako paczka GeoParquet z opendata (zapis pliku na dysk).</source>
         <translation>For a voivodeship EGiB/RCN data are downloaded as a GeoParquet package from opendata (saved to disk).</translation>
     </message>
@@ -339,20 +374,45 @@
         <translation>Exact boundary (slower; otherwise bounding box + TERYT code)</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="534"/>
+        <location filename="../ui/widgets.py" line="539"/>
         <source>Dokładny kształt jednostki</source>
         <translation>Exact shape of the unit</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="539"/>
+        <location filename="../ui/widgets.py" line="544"/>
         <source>Domyślnie pobierane są obiekty leżące w jednostce lub częściowo w niej. Zaznacz, żeby dołączyć też obiekty, które tylko stykają się z granicą – np. sąsiednie gminy z warstwy granic gmin albo działki sąsiadów przy granicy.</source>
         <translation>By default, features lying within the unit or partly within it are downloaded. Check to also include features that only touch the boundary – e.g. neighbouring municipalities from the municipality boundaries layer or neighbours' parcels along the boundary.</translation>
     </message>
     <message>
         <location filename="../processing/algorithms.py" line="170"/>
-        <location filename="../ui/widgets.py" line="538"/>
+        <location filename="../ui/widgets.py" line="543"/>
         <source>Dołącz obiekty styczne do granicy (np. sąsiednie jednostki)</source>
         <translation>Include features touching the boundary (e.g. neighbouring units)</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="512"/>
+        <source>Działka</source>
+        <translation>Parcel</translation>
+    </message>
+    <message>
+        <location filename="../ui/quick_parcel.py" line="118"/>
+        <source>Działka </source>
+        <translation>Parcel </translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="814"/>
+        <source>Działka pod punktem adresowym: adres z usługi geokodowania GUGiK, identyfikator działki z ULDK.</source>
+        <translation>Parcel under the address point: address from the GUGiK geocoding service, parcel ID from ULDK.</translation>
+    </message>
+    <message>
+        <location filename="../ui/quick_parcel.py" line="156"/>
+        <source>Działka {0} jest już w warstwie {1}.</source>
+        <translation>Parcel {0} is already in the layer {1}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/quick_parcel.py" line="154"/>
+        <source>Działka {0} → {1}</source>
+        <translation>Parcel {0} → {1}</translation>
     </message>
     <message>
         <location filename="../ui/widgets.py" line="35"/>
@@ -370,12 +430,22 @@
         <translation>Cadastral parcels (EGiB)</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1156"/>
+        <location filename="../ui/quick_parcel.py" line="148"/>
+        <source>Działki {0} nie ma w usłudze zbiorczej EGiB (powiat mógł jej nie udostępnić) – spróbuj usług powiatowych w panelu.</source>
+        <translation>Parcel {0} is not in the national EGiB service (the county may not publish it) – try the county services in the panel.</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="858"/>
+        <source>Działkę można też kliknąć na mapie – ikona „Pobierz działkę wskazaną na mapie” na pasku narzędzi.</source>
+        <translation>You can also click a parcel on the map – the “Download the parcel clicked on the map” toolbar icon.</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="1228"/>
         <source>Dziennik</source>
         <translation>Log</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="911"/>
+        <location filename="../ui/widgets.py" line="983"/>
         <source>EGiB i RCN dla całego powiatu można pobrać jako gotową paczkę GeoPackage z opendata.geoportal.gov.pl</source>
         <translation>EGiB and RCN for a whole county can be downloaded as a ready GeoPackage from opendata.geoportal.gov.pl</translation>
     </message>
@@ -390,14 +460,19 @@
         <translation>EZiUDP returned no download service for TERYT={0}, dataset: {1}</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="453"/>
+        <location filename="../ui/dock.py" line="460"/>
         <source>Folder na paczki danych (opendata)</source>
         <translation>Folder for data packages (opendata)</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="736"/>
+        <location filename="../ui/dock.py" line="802"/>
         <source>Folder na pobrane pliki</source>
         <translation>Folder for downloaded files</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="853"/>
+        <source>Gdy pasuje kilka adresów, wybierzesz właściwy przy pobieraniu.</source>
+        <translation>If several addresses match, you will choose the right one when downloading.</translation>
     </message>
     <message>
         <location filename="../teryt_scope_widget.py" line="78"/>
@@ -416,7 +491,7 @@
     </message>
     <message>
         <location filename="../core/tasks.py" line="331"/>
-        <location filename="../ui/dock.py" line="362"/>
+        <location filename="../ui/dock.py" line="367"/>
         <source>Granica PRG: </source>
         <translation>PRG boundary: </translation>
     </message>
@@ -426,7 +501,7 @@
         <translation>Unit boundary from PRG: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="371"/>
+        <location filename="../ui/dock.py" line="376"/>
         <source>Granica podświetlona na mapie.</source>
         <translation>Boundary highlighted on the map.</translation>
     </message>
@@ -436,18 +511,18 @@
         <translation>Administrative and cadastral boundaries</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="506"/>
+        <location filename="../ui/widgets.py" line="511"/>
         <source>ID</source>
         <translation>ID</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="257"/>
+        <location filename="../processing/algorithms.py" line="263"/>
         <source>Identyfikatory</source>
         <translation>Identifiers</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="278"/>
-        <location filename="../ui/widgets.py" line="755"/>
+        <location filename="../processing/algorithms.py" line="284"/>
+        <location filename="../ui/widgets.py" line="779"/>
         <source>Identyfikatorów: </source>
         <translation>Identifiers: </translation>
     </message>
@@ -457,7 +532,7 @@
         <translation>How to save</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="740"/>
+        <location filename="../ui/widgets.py" line="764"/>
         <source>Jeden identyfikator w wierszu, np.
 141201_1.0001.123/4
 Można użyć * i ? jako wieloznaczników.</source>
@@ -466,27 +541,37 @@ Można użyć * i ? jako wieloznaczników.</source>
 You can use * and ? as wildcards.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="503"/>
+        <location filename="../ui/widgets.py" line="508"/>
         <source>Jednostka</source>
         <translation>Unit</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="552"/>
+        <location filename="../ui/dock.py" line="564"/>
         <source>Jest kilka obrębów o tej nazwie. Wybierz właściwy:</source>
         <translation>Several cadastral districts have this name. Choose the right one:</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="897"/>
+        <location filename="../ui/widgets.py" line="969"/>
         <source>Każde pobranie w osobnej warstwie</source>
         <translation>Each download in a separate layer</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="661"/>
+        <location filename="../ui/widgets.py" line="666"/>
         <source>Klikaj kolejne wierzchołki. Prawy przycisk albo dwuklik kończy, Backspace cofa punkt, Esc anuluje.</source>
         <translation>Click successive vertices. Right-click or double-click finishes, Backspace removes the last point, Esc cancels.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="654"/>
+        <location filename="../ui/quick_parcel.py" line="63"/>
+        <source>Kliknij działkę na mapie – zostanie pobrana z usługi zbiorczej EGiB.</source>
+        <translation>Click a parcel on the map – it will be downloaded from the national EGiB service.</translation>
+    </message>
+    <message>
+        <location filename="../pobierz_dane_GUGiK.py" line="190"/>
+        <source>Kliknij działkę na mapie: identyfikator z ULDK, dane z usługi zbiorczej EGiB</source>
+        <translation>Click a parcel on the map: ID from ULDK, data from the national EGiB service</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="659"/>
         <source>Kliknij „Rysuj na mapie…”.</source>
         <translation>Click “Draw on map…”.</translation>
     </message>
@@ -511,7 +596,7 @@ You can use * and ? as wildcards.</translation>
         <translation>The TERYT code may be invalid</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="815"/>
+        <location filename="../ui/widgets.py" line="884"/>
         <source>Kodu obrębu nie ma w słowniku </source>
         <translation>The district code is not in the dictionary </translation>
     </message>
@@ -521,7 +606,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Soil classification contours (EGiB)</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="506"/>
+        <location filename="../ui/widgets.py" line="511"/>
         <source>Lista identyfikatorów działek lub budynków</source>
         <translation>List of parcel or building identifiers</translation>
     </message>
@@ -536,7 +621,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Premises (RCN)</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="504"/>
+        <location filename="../ui/widgets.py" line="509"/>
         <source>Mapa</source>
         <translation>Map</translation>
     </message>
@@ -546,7 +631,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Newest</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="678"/>
+        <location filename="../ui/widgets.py" line="683"/>
         <source>Narysowano wielokąt, wierzchołków: </source>
         <translation>Polygon drawn, vertices: </translation>
     </message>
@@ -561,14 +646,9 @@ You can use * and ? as wildcards.</translation>
         <translation>Draw a polygon on the map (“Draw on map…” button).</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="787"/>
+        <location filename="../ui/widgets.py" line="826"/>
         <source>Nazwa albo kod obrębu:</source>
         <translation>District name or code:</translation>
-    </message>
-    <message>
-        <location filename="../ui/widgets.py" line="507"/>
-        <source>Nazwa obrębu i numer działki</source>
-        <translation>District name and parcel number</translation>
     </message>
     <message>
         <location filename="../core/layers.py" line="264"/>
@@ -581,7 +661,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Cannot create layer {0} in {1}: {2}</translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="143"/>
+        <location filename="../ui/eziudp.py" line="144"/>
         <source>Nie pobrano danych</source>
         <translation>No data downloaded</translation>
     </message>
@@ -591,23 +671,23 @@ You can use * and ? as wildcards.</translation>
         <translation>No data downloaded: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="777"/>
+        <location filename="../ui/dock.py" line="843"/>
         <source>Nie pobrano.</source>
         <translation>Not downloaded.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="776"/>
+        <location filename="../ui/dock.py" line="842"/>
         <source>Nie pobrano: </source>
         <translation>Not downloaded: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="466"/>
+        <location filename="../ui/dock.py" line="473"/>
         <source>Nie udało się pobrać granicy jednostki z PRG (sprawdź kod TERYT).</source>
         <translation>Could not get the unit boundary from PRG (check the TERYT code).</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="468"/>
-        <location filename="../ui/eziudp.py" line="98"/>
+        <location filename="../ui/dock.py" line="475"/>
+        <location filename="../ui/eziudp.py" line="99"/>
         <source>Nie udało się pobrać granicy jednostki z PRG.</source>
         <translation>Could not get the unit boundary from PRG.</translation>
     </message>
@@ -617,27 +697,37 @@ You can use * and ? as wildcards.</translation>
         <translation>Could not get the boundary from PRG – check the TERYT code: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="504"/>
+        <location filename="../ui/dock.py" line="511"/>
         <source>Nie udało się pobrać paczki.</source>
         <translation>Could not download the package.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="503"/>
+        <location filename="../ui/dock.py" line="510"/>
         <source>Nie udało się pobrać paczki: </source>
         <translation>Could not download the package: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="605"/>
+        <location filename="../ui/quick_parcel.py" line="138"/>
+        <source>Nie udało się zapisać działki: </source>
+        <translation>Could not save the parcel: </translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="671"/>
         <source>Nie udało się zapisać wyników: </source>
         <translation>Could not save the results: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="368"/>
+        <location filename="../ui/dock.py" line="582"/>
+        <source>Nie znaleziono adresu – wpisz miejscowość, ulicę i numer, np. Warszawa, Wspólna 2.</source>
+        <translation>Address not found – enter the town, street and number, e.g. Warszawa, Wspólna 2.</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="373"/>
         <source>Nie znaleziono granicy dla </source>
         <translation>No boundary found for </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="812"/>
+        <location filename="../ui/widgets.py" line="881"/>
         <source>Nie znaleziono obrębu o tej nazwie w słowniku </source>
         <translation>No cadastral district with this name in the dictionary </translation>
     </message>
@@ -652,9 +742,15 @@ You can use * and ? as wildcards.</translation>
         <translation>No service found at this address (404) – the address may have changed.</translation>
     </message>
     <message>
-        <location filename="../core/uldk.py" line="27"/>
+        <location filename="../core/uldk.py" line="33"/>
+        <location filename="../core/uldk.py" line="57"/>
         <source>Nieoczekiwana odpowiedź ULDK: </source>
         <translation>Unexpected ULDK response: </translation>
+    </message>
+    <message>
+        <location filename="../core/geocode.py" line="44"/>
+        <source>Nieoczekiwana odpowiedź usługi geokodowania</source>
+        <translation>Unexpected response from the geocoding service</translation>
     </message>
     <message>
         <location filename="../core/filters.py" line="81"/>
@@ -672,39 +768,44 @@ You can use * and ? as wildcards.</translation>
         <translation>Unknown dataset key: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="959"/>
+        <location filename="../ui/widgets.py" line="1031"/>
         <source>Np. </source>
         <translation>E.g. </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="898"/>
+        <location filename="../ui/widgets.py" line="970"/>
         <source>Np. Dzialki_1465_1, Dzialki_1465_2 zamiast dopisywania kolejnych pobrań do jednej warstwy „Dzialki”.</source>
         <translation>E.g. Dzialki_1465_1, Dzialki_1465_2 instead of appending successive downloads to one “Dzialki” layer.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="796"/>
+        <location filename="../ui/widgets.py" line="835"/>
         <source>Numer działki:</source>
         <translation>Parcel number:</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="505"/>
-        <source>Obiekty warstwy poligonowej</source>
-        <translation>Features of a polygon layer</translation>
+        <location filename="../ui/widgets.py" line="510"/>
+        <source>Obiekty warstwy (poligony, linie, punkty), opcjonalnie z buforem</source>
+        <translation>Layer features (polygons, lines, points), optionally with a buffer</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="228"/>
+        <location filename="../processing/algorithms.py" line="234"/>
         <source>Obiektów zasięgu: </source>
         <translation>Extent features: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="726"/>
+        <location filename="../ui/widgets.py" line="746"/>
         <source>Obiektów: </source>
         <translation>Features: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="507"/>
-        <source>Obręb</source>
-        <translation>District</translation>
+        <location filename="../ui/widgets.py" line="812"/>
+        <source>Obręb i numer</source>
+        <translation>District and number</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="512"/>
+        <source>Obręb i numer działki albo adres</source>
+        <translation>District and parcel number, or address</translation>
     </message>
     <message>
         <location filename="../teryt_scope_widget.py" line="89"/>
@@ -712,27 +813,27 @@ You can use * and ? as wildcards.</translation>
         <translation>District:</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="567"/>
+        <location filename="../ui/widgets.py" line="572"/>
         <source>Obręby ze słownika </source>
         <translation>Districts from the dictionary </translation>
     </message>
     <message>
-        <location filename="../core/tasks.py" line="395"/>
+        <location filename="../core/tasks.py" line="435"/>
         <source>Obręby: </source>
         <translation>Districts: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="820"/>
+        <location filename="../ui/widgets.py" line="889"/>
         <source>Obrębów o tej nazwie: </source>
         <translation>Districts with this name: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="569"/>
+        <location filename="../ui/widgets.py" line="574"/>
         <source>Obrębów ze słownika: </source>
         <translation>Districts from the dictionary: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="588"/>
+        <location filename="../ui/widgets.py" line="593"/>
         <source>Obrębów: </source>
         <translation>Districts: </translation>
     </message>
@@ -777,45 +878,55 @@ You can use * and ? as wildcards.</translation>
         <translation>PRNG – geographical names</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="499"/>
-        <location filename="../ui/dock.py" line="496"/>
+        <location filename="../ui/dock.py" line="506"/>
+        <location filename="../ui/dock.py" line="503"/>
         <source>Paczka </source>
         <translation>Package </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="910"/>
+        <location filename="../ui/widgets.py" line="982"/>
         <source>Paczka GPKG (szybciej)</source>
         <translation>GPKG package (faster)</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="767"/>
+        <location filename="../ui/dock.py" line="586"/>
+        <source>Pasuje kilka adresów. Wybierz właściwy:</source>
+        <translation>Several addresses match. Choose the right one:</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="833"/>
         <source>Plik </source>
         <translation>File </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="863"/>
+        <location filename="../ui/widgets.py" line="935"/>
         <source>Plik GeoPackage:</source>
         <translation>GeoPackage file:</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="763"/>
+        <location filename="../ui/widgets.py" line="787"/>
         <source>Plik z identyfikatorami</source>
         <translation>File with identifiers</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="549"/>
+        <location filename="../ui/widgets.py" line="554"/>
         <source>Pobiera granicę z PRG i podświetla ją na mapie.</source>
         <translation>Gets the boundary from PRG and highlights it on the map.</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="250"/>
+        <location filename="../processing/algorithms.py" line="256"/>
         <source>Pobiera obiekty o podanych identyfikatorach (np. działek 146501_1.0001.23). Identyfikatory można wpisać (oddzielone nową linią, przecinkiem lub średnikiem) albo wskazać tabelę i pole; „*” i „?” działają jak symbole wieloznaczne.</source>
         <translation>Downloads features with the given identifiers (e.g. parcels 146501_1.0001.23). Identifiers can be typed (separated by a new line, comma or semicolon) or taken from a table field; “*” and “?” work as wildcards.</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="203"/>
-        <source>Pobiera obiekty przecinające poligony warstwy wejściowej (każdy poligon to osobne zapytanie). Wynik jest przycięty dokładnie do poligonów. „Tylko zaznaczone” w parametrze warstwy ogranicza zakres do zaznaczonych obiektów.</source>
-        <translation>Downloads features intersecting the polygons of the input layer (each polygon is a separate query). The result is clipped exactly to the polygons. “Selected features only” in the layer parameter limits the scope to selected features.</translation>
+        <location filename="../processing/algorithms.py" line="204"/>
+        <source>Pobiera obiekty przecinające obiekty warstwy wejściowej – poligony, linie lub punkty (każdy obiekt to osobne zapytanie). Bufor [m] poszerza zakres, np. działki w pasie 50 m od drogi. Wynik jest przycięty dokładnie do zakresu. „Tylko zaznaczone” w parametrze warstwy ogranicza zakres do zaznaczonych obiektów.</source>
+        <translation>Downloads features intersecting the features of the input layer – polygons, lines or points (each feature is a separate request). Buffer [m] widens the extent, e.g. parcels within 50 m of a road. The result is clipped exactly to the extent. “Selected features only” in the layer parameter limits the extent to the selected features.</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="726"/>
+        <source>Pobiera obiekty w tej odległości od obiektów warstwy, np. działki w pasie 50 m od projektowanej drogi. 0 – tylko obiekty, które obiekt warstwy przecina.</source>
+        <translation>Downloads features within this distance of the layer features, e.g. parcels within 50 m of a planned road. 0 – only features intersected by a layer feature.</translation>
     </message>
     <message>
         <location filename="../processing/algorithms.py" line="156"/>
@@ -843,7 +954,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../pobierz_dane_GUGiK.py" line="182"/>
+        <location filename="../pobierz_dane_GUGiK.py" line="183"/>
         <location filename="../ui/dock.py" line="56"/>
         <location filename="../ui/dock.py" line="196"/>
         <source>Pobierz dane GUGiK</source>
@@ -855,22 +966,27 @@ You can use * and ? as wildcards.</translation>
         <translation>Download for a unit (TERYT)</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="200"/>
+        <location filename="../processing/algorithms.py" line="201"/>
         <source>Pobierz dla zasięgu warstwy</source>
         <translation>Download for a layer extent</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="624"/>
+        <location filename="../pobierz_dane_GUGiK.py" line="188"/>
+        <source>Pobierz działkę wskazaną na mapie</source>
+        <translation>Download the parcel clicked on the map</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="690"/>
         <source>Pobierz mimo to</source>
         <translation>Download anyway</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="247"/>
+        <location filename="../processing/algorithms.py" line="253"/>
         <source>Pobierz według listy identyfikatorów</source>
         <translation>Download by a list of identifiers</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="624"/>
+        <location filename="../ui/dock.py" line="690"/>
         <source>Pobierz wszystkie obiekty z tego zakresu</source>
         <translation>Download all features from this scope</translation>
     </message>
@@ -891,12 +1007,17 @@ You can use * and ? as wildcards.</translation>
         <translation>Features downloaded: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="509"/>
+        <location filename="../ui/dock.py" line="516"/>
         <source>Pobrano, ale nie wczytano: </source>
         <translation>Downloaded but not loaded: </translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="277"/>
+        <location filename="../ui/dock.py" line="606"/>
+        <source>Pod adresem {0} ULDK nie znalazło działki.</source>
+        <translation>ULDK found no parcel at the address {0}.</translation>
+    </message>
+    <message>
+        <location filename="../processing/algorithms.py" line="283"/>
         <source>Podaj identyfikatory albo tabelę z polem identyfikatora.</source>
         <translation>Provide identifiers or a table with an identifier field.</translation>
     </message>
@@ -906,12 +1027,12 @@ You can use * and ? as wildcards.</translation>
         <translation>Provide a TERYT code.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1037"/>
+        <location filename="../ui/widgets.py" line="1109"/>
         <source>Pokaż</source>
         <translation>Show</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="548"/>
+        <location filename="../ui/widgets.py" line="553"/>
         <source>Pokaż na mapie</source>
         <translation>Show on map</translation>
     </message>
@@ -921,18 +1042,18 @@ You can use * and ? as wildcards.</translation>
         <translation>Show:</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="925"/>
-        <location filename="../ui/widgets.py" line="948"/>
+        <location filename="../ui/widgets.py" line="997"/>
+        <location filename="../ui/widgets.py" line="1020"/>
         <source>Pola działek EGiB ▸</source>
         <translation>EGiB parcel fields ▸</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="948"/>
+        <location filename="../ui/widgets.py" line="1020"/>
         <source>Pola działek EGiB ▾</source>
         <translation>EGiB parcel fields ▾</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="262"/>
+        <location filename="../processing/algorithms.py" line="268"/>
         <source>Pole z identyfikatorem</source>
         <translation>Identifier field</translation>
     </message>
@@ -947,7 +1068,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Polygon features skipped: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="749"/>
+        <location filename="../ui/dock.py" line="815"/>
         <source>Pominięto plików już obecnych w folderze: </source>
         <translation>Files already in the folder skipped: </translation>
     </message>
@@ -957,19 +1078,19 @@ You can use * and ? as wildcards.</translation>
         <translation>Skip files already in the folder</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1030"/>
-        <location filename="../ui/widgets.py" line="1067"/>
+        <location filename="../ui/widgets.py" line="1102"/>
+        <location filename="../ui/widgets.py" line="1139"/>
         <source>Ponów</source>
         <translation>Retry</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1031"/>
-        <location filename="../ui/widgets.py" line="1068"/>
+        <location filename="../ui/widgets.py" line="1103"/>
+        <location filename="../ui/widgets.py" line="1140"/>
         <source>Ponów tylko zapytania zakończone błędem</source>
         <translation>Retry only the queries that failed</translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="145"/>
+        <location filename="../ui/eziudp.py" line="146"/>
         <source>Powiat nie udostępnia tych warstw</source>
         <translation>The county does not provide these layers</translation>
     </message>
@@ -979,7 +1100,7 @@ You can use * and ? as wildcards.</translation>
         <translation>County:</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="884"/>
+        <location filename="../ui/widgets.py" line="956"/>
         <source>Prefiks nazw:</source>
         <translation>Name prefix:</translation>
     </message>
@@ -989,39 +1110,39 @@ You can use * and ? as wildcards.</translation>
         <translation>Prosecutor’s offices</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="618"/>
+        <location filename="../ui/widgets.py" line="623"/>
         <source>Prostokąt</source>
         <translation>Rectangle</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="664"/>
+        <location filename="../ui/widgets.py" line="669"/>
         <source>Przeciągnij myszą na mapie, aby zaznaczyć prostokąt.</source>
         <translation>Drag on the map to mark a rectangle.</translation>
     </message>
     <message>
         <location filename="../processing/algorithms.py" line="95"/>
-        <location filename="../ui/widgets.py" line="1120"/>
+        <location filename="../ui/widgets.py" line="1192"/>
         <source>Przerwano.</source>
         <translation>Stopped.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="633"/>
-        <location filename="../ui/eziudp.py" line="139"/>
+        <location filename="../ui/dock.py" line="699"/>
+        <location filename="../ui/eziudp.py" line="140"/>
         <source>Przerwano. Zapisano obiektów: </source>
         <translation>Stopped. Features saved: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1162"/>
+        <location filename="../ui/widgets.py" line="1234"/>
         <source>Przerywa wszystkie trwające zadania i kolejkę plików</source>
         <translation>Stops all running tasks and the file queue</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1104"/>
+        <location filename="../ui/widgets.py" line="1176"/>
         <source>Przerywanie…</source>
         <translation>Stopping…</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1038"/>
+        <location filename="../ui/widgets.py" line="1110"/>
         <source>Przybliż mapę do pobranych danych</source>
         <translation>Zoom the map to the downloaded data</translation>
     </message>
@@ -1031,7 +1152,8 @@ You can use * and ? as wildcards.</translation>
         <translation>Boundary points (EGiB)</translation>
     </message>
     <message>
-        <location filename="../core/uldk.py" line="22"/>
+        <location filename="../core/uldk.py" line="28"/>
+        <location filename="../core/uldk.py" line="52"/>
         <source>Pusta odpowiedź ULDK</source>
         <translation>Empty ULDK response</translation>
     </message>
@@ -1066,7 +1188,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Size</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="628"/>
+        <location filename="../ui/widgets.py" line="633"/>
         <source>Rysuj na mapie…</source>
         <translation>Draw on map…</translation>
     </message>
@@ -1107,7 +1229,7 @@ You can use * and ? as wildcards.</translation>
         <translation>The server returned an error: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="686"/>
+        <location filename="../ui/dock.py" line="752"/>
         <source>Skorowidz: </source>
         <translation>Sheet index: </translation>
     </message>
@@ -1127,7 +1249,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Checking the number of features…</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1157"/>
+        <location filename="../ui/widgets.py" line="1229"/>
         <source>Szczegóły w dzienniku komunikatów, zakładka PD_GUGiK</source>
         <translation>Details in the Log Messages panel, PD_GUGiK tab</translation>
     </message>
@@ -1137,7 +1259,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Search: parcels, buildings, NMT, LIDAR…</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="778"/>
+        <location filename="../ui/widgets.py" line="802"/>
         <source>Szukane w polu: </source>
         <translation>Searched in field: </translation>
     </message>
@@ -1152,7 +1274,7 @@ You can use * and ? as wildcards.</translation>
         <translation>TERYT / name:</translation>
     </message>
     <message>
-        <location filename="../eziudp_wfs_task.py" line="587"/>
+        <location filename="../eziudp_wfs_task.py" line="607"/>
         <source>TERYT {0}: usługa powiatu nie udostępnia warstwy „{1}”</source>
         <translation>TERYT {0}: the county service does not provide the layer “{1}”</translation>
     </message>
@@ -1162,17 +1284,17 @@ You can use * and ? as wildcards.</translation>
         <translation>This code is not in the unit dictionary ({0}) – it may be a new unit; it will be checked in PRG when downloading.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="673"/>
+        <location filename="../ui/dock.py" line="739"/>
         <source>Tej warstwy nie ma już w projekcie.</source>
         <translation>This layer is no longer in the project.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1184"/>
+        <location filename="../ui/widgets.py" line="1256"/>
         <source>Tu pojawi się postęp pobierania. Szczegóły zawsze w „Dzienniku”.</source>
         <translation>Download progress will appear here. Details are always in the “Log”.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="710"/>
+        <location filename="../ui/widgets.py" line="715"/>
         <source>Tylko zaznaczone obiekty</source>
         <translation>Selected features only</translation>
     </message>
@@ -1182,14 +1304,25 @@ You can use * and ? as wildcards.</translation>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="580"/>
+        <location filename="../ui/widgets.py" line="585"/>
         <source>ULDK nie odpowiada – lista ze słownika </source>
         <translation>ULDK is not responding – list from the dictionary </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="581"/>
+        <location filename="../ui/dock.py" line="602"/>
+        <location filename="../ui/quick_parcel.py" line="105"/>
+        <source>ULDK nie odpowiada: </source>
+        <translation>ULDK does not respond: </translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="586"/>
         <source>ULDK nie zwrócił obrębów – lista ze słownika </source>
         <translation>ULDK returned no districts – list from the dictionary </translation>
+    </message>
+    <message>
+        <location filename="../core/tasks.py" line="380"/>
+        <source>ULDK: działka w punkcie</source>
+        <translation>ULDK: parcel at point</translation>
     </message>
     <message>
         <location filename="../ui/widgets.py" line="40"/>
@@ -1197,7 +1330,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Offices and institutions</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="632"/>
+        <location filename="../ui/widgets.py" line="637"/>
         <source>Usuwa narysowany prostokąt lub wielokąt z mapy</source>
         <translation>Removes the drawn rectangle or polygon from the map</translation>
     </message>
@@ -1205,6 +1338,11 @@ You can use * and ? as wildcards.</translation>
         <location filename="../core/layers.py" line="341"/>
         <source>Usługa WFS</source>
         <translation>WFS service</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="578"/>
+        <source>Usługa geokodowania nie odpowiada: </source>
+        <translation>The geocoding service does not respond: </translation>
     </message>
     <message>
         <location filename="../core/net.py" line="158"/>
@@ -1228,12 +1366,12 @@ You can use * and ? as wildcards.</translation>
         <translation>County services (EZiUDP)</translation>
     </message>
     <message>
-        <location filename="../eziudp_wfs_task.py" line="462"/>
+        <location filename="../eziudp_wfs_task.py" line="482"/>
         <source>Usługi powiatowe: </source>
         <translation>County services: </translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="108"/>
+        <location filename="../ui/eziudp.py" line="109"/>
         <source>Usługi powiatowe: warstw </source>
         <translation>County services: layers </translation>
     </message>
@@ -1243,34 +1381,39 @@ You can use * and ? as wildcards.</translation>
         <translation>Land use (EGiB)</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="615"/>
+        <location filename="../ui/quick_parcel.py" line="107"/>
+        <source>W tym miejscu nie ma działki ewidencyjnej.</source>
+        <translation>There is no cadastral parcel at this location.</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="681"/>
         <source>W tym zakresie jest </source>
         <translation>This scope contains </translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="80"/>
+        <location filename="../ui/eziudp.py" line="81"/>
         <source>W tym zakresie nie ma żadnego powiatu.</source>
         <translation>There is no county in this scope.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="909"/>
+        <location filename="../ui/widgets.py" line="981"/>
         <source>WFS do warstwy</source>
         <translation>WFS to a layer</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="505"/>
+        <location filename="../ui/widgets.py" line="510"/>
         <source>Warstwa</source>
         <translation>Layer</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="521"/>
-        <source>Warstwa ma </source>
-        <translation>The layer has </translation>
+        <location filename="../ui/widgets.py" line="705"/>
+        <source>Warstwa (poligony, linie lub punkty):</source>
+        <translation>Layer (polygons, lines or points):</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="700"/>
-        <source>Warstwa poligonowa:</source>
-        <translation>Polygon layer:</translation>
+        <location filename="../ui/dock.py" line="528"/>
+        <source>Warstwa ma </source>
+        <translation>The layer has </translation>
     </message>
     <message>
         <location filename="../core/layers.py" line="335"/>
@@ -1278,42 +1421,42 @@ You can use * and ? as wildcards.</translation>
         <translation>Service layer: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="889"/>
+        <location filename="../ui/widgets.py" line="961"/>
         <source>Warstwy dostaną nazwy z prefiksem (ProjektA_Dzialki) i trafią do podgrupy GUGiK/ProjektA. Kolejne pobrania z tym samym prefiksem dopisują się do tych warstw.</source>
         <translation>Layers get names with the prefix (ProjektA_Dzialki) and go to the GUGiK/ProjektA subgroup. Later downloads with the same prefix are appended to these layers.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="861"/>
+        <location filename="../ui/widgets.py" line="933"/>
         <source>Warstwy tymczasowe</source>
         <translation>Temporary layers</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="880"/>
+        <location filename="../ui/widgets.py" line="952"/>
         <source>Wczytaj domyślny styl</source>
         <translation>Load the default style</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="747"/>
+        <location filename="../ui/widgets.py" line="771"/>
         <source>Wczytaj z pliku…</source>
         <translation>Load from file…</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="504"/>
+        <location filename="../ui/widgets.py" line="509"/>
         <source>Widok mapy albo narysowany prostokąt</source>
         <translation>Map view or a drawn rectangle</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="619"/>
+        <location filename="../ui/widgets.py" line="624"/>
         <source>Wielokąt (dowolny kształt)</source>
         <translation>Polygon (any shape)</translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="55"/>
+        <location filename="../ui/eziudp.py" line="56"/>
         <source>Województwo to {0} powiatów pobieranych w całości z ich usług – może to trwać bardzo długo i zająć dużo pamięci. Kontynuować?</source>
         <translation>The voivodeship has {0} counties, each downloaded in full from its own service – this can take very long and use a lot of memory. Continue?</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="503"/>
+        <location filename="../ui/widgets.py" line="508"/>
         <source>Województwo, powiat, gmina albo obręb</source>
         <translation>Voivodeship, county, municipality or cadastral district</translation>
     </message>
@@ -1321,6 +1464,11 @@ You can use * and ? as wildcards.</translation>
         <location filename="../teryt_scope_widget.py" line="61"/>
         <source>Województwo:</source>
         <translation>Voivodeship:</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="276"/>
+        <source>Wpisz adres, np. Warszawa, Wspólna 2.</source>
+        <translation>Enter an address, e.g. Warszawa, Wspólna 2.</translation>
     </message>
     <message>
         <location filename="../ui/dock.py" line="266"/>
@@ -1338,12 +1486,12 @@ You can use * and ? as wildcards.</translation>
         <translation>Choose a GeoPackage file in step 3 or select temporary layers.</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="272"/>
+        <location filename="../processing/algorithms.py" line="278"/>
         <source>Wskaż pole z identyfikatorem w tabeli.</source>
         <translation>Choose the identifier field in the table.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="638"/>
+        <location filename="../ui/dock.py" line="704"/>
         <source>Wszystkie obiekty były już w warstwie.</source>
         <translation>All features were already in the layer.</translation>
     </message>
@@ -1363,19 +1511,24 @@ You can use * and ? as wildcards.</translation>
         <translation>Pick on map</translation>
     </message>
     <message>
+        <location filename="../ui/dock.py" line="586"/>
+        <source>Wybierz adres</source>
+        <translation>Choose an address</translation>
+    </message>
+    <message>
         <location filename="../ui/dock.py" line="249"/>
         <source>Wybierz jednostkę albo wpisz kod TERYT.</source>
         <translation>Choose a unit or type a TERYT code.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="549"/>
+        <location filename="../ui/dock.py" line="564"/>
         <source>Wybierz obręb</source>
         <translation>Choose a district</translation>
     </message>
     <message>
         <location filename="../ui/dock.py" line="258"/>
-        <source>Wybierz warstwę poligonową.</source>
-        <translation>Choose a polygon layer.</translation>
+        <source>Wybierz warstwę z obiektami (poligony, linie lub punkty).</source>
+        <translation>Choose a layer with features (polygons, lines or points).</translation>
     </message>
     <message>
         <location filename="../ui/sheets.py" line="407"/>
@@ -1388,10 +1541,20 @@ You can use * and ? as wildcards.</translation>
         <translation>Selected: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="631"/>
-        <location filename="../ui/widgets.py" line="1168"/>
+        <location filename="../ui/widgets.py" line="636"/>
+        <location filename="../ui/widgets.py" line="1240"/>
         <source>Wyczyść</source>
         <translation>Clear</translation>
+    </message>
+    <message>
+        <location filename="../core/tasks.py" line="386"/>
+        <source>Wyszukiwanie adresu: </source>
+        <translation>Address search: </translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="278"/>
+        <source>Wyszukiwanie po adresie dotyczy działek – zaznacz działki EGiB lub RCN.</source>
+        <translation>Search by address applies to parcels – select EGiB or RCN parcels.</translation>
     </message>
     <message>
         <location filename="../ui/dock.py" line="273"/>
@@ -1399,7 +1562,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Search by district and number applies to parcels – tick EGiB or RCN parcels.</translation>
     </message>
     <message>
-        <location filename="../core/tasks.py" line="358"/>
+        <location filename="../core/tasks.py" line="398"/>
         <source>Wyszukiwanie w skorowidzu…</source>
         <translation>Searching the sheet index…</translation>
     </message>
@@ -1419,28 +1582,29 @@ You can use * and ? as wildcards.</translation>
         <translation>From the county service; not every county provides this layer</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1150"/>
-        <location filename="../ui/widgets.py" line="1204"/>
+        <location filename="../ui/widgets.py" line="1222"/>
+        <location filename="../ui/widgets.py" line="1276"/>
         <source>Zadania</source>
         <translation>Tasks</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="391"/>
+        <location filename="../ui/dock.py" line="396"/>
         <source>Zakończono pobieranie.</source>
         <translation>Download finished.</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="391"/>
+        <location filename="../ui/dock.py" line="396"/>
         <source>Zakończono pobieranie. </source>
         <translation>Download finished. </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="652"/>
+        <location filename="../ui/widgets.py" line="657"/>
         <source>Zakres = to, co widać teraz na mapie.</source>
         <translation>Scope = what is visible on the map now.</translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="76"/>
+        <location filename="../ui/dock.py" line="534"/>
+        <location filename="../ui/eziudp.py" line="77"/>
         <source>Zakres jest pusty.</source>
         <translation>The scope is empty.</translation>
     </message>
@@ -1450,17 +1614,17 @@ You can use * and ? as wildcards.</translation>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../eziudp_wfs_task.py" line="520"/>
+        <location filename="../eziudp_wfs_task.py" line="540"/>
         <source>Zapis warstwy {0} nie powiódł się: {1}</source>
         <translation>Saving layer {0} failed: {1}</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="512"/>
+        <location filename="../ui/dock.py" line="519"/>
         <source>Zapisano i wczytano warstw: </source>
         <translation>Saved and loaded layers: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="774"/>
+        <location filename="../ui/dock.py" line="840"/>
         <source>Zapisano i wczytano.</source>
         <translation>Saved and loaded.</translation>
     </message>
@@ -1470,19 +1634,19 @@ You can use * and ? as wildcards.</translation>
         <translation>Features saved: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="723"/>
+        <location filename="../ui/widgets.py" line="743"/>
         <source>Zapytanie idzie osobno dla każdego obiektu warstwy.</source>
         <translation>A separate query is sent for each feature of the layer.</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="535"/>
+        <location filename="../ui/widgets.py" line="540"/>
         <source>Zapytanie z dokładną granicą zamiast prostokąta – mniej zbędnych obiektów, wolniej.</source>
         <translation>Query with the exact boundary instead of a rectangle – fewer unneeded features, slower.</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="210"/>
-        <source>Zasięg (warstwa poligonowa)</source>
-        <translation>Extent (polygon layer)</translation>
+        <location filename="../processing/algorithms.py" line="212"/>
+        <source>Zasięg (poligony, linie lub punkty)</source>
+        <translation>Extent (polygons, lines or points)</translation>
     </message>
     <message>
         <location filename="../ui/widgets.py" line="381"/>
@@ -1505,19 +1669,24 @@ You can use * and ? as wildcards.</translation>
         <translation>Select visible</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="670"/>
+        <location filename="../ui/widgets.py" line="675"/>
         <source>Zaznaczono prostokąt</source>
         <translation>Rectangle marked</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="703"/>
+        <location filename="../ui/dock.py" line="769"/>
         <source>Znaleziono arkuszy: </source>
         <translation>Sheets found: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="862"/>
+        <location filename="../ui/widgets.py" line="934"/>
         <source>Znikają po zamknięciu projektu, chyba że je zapiszesz.</source>
         <translation>They disappear when the project is closed unless you save them.</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets.py" line="471"/>
+        <source>adres </source>
+        <translation>address </translation>
     </message>
     <message>
         <location filename="../ui/widgets.py" line="167"/>
@@ -1528,6 +1697,12 @@ You can use * and ? as wildcards.</translation>
         <location filename="../ui/widgets.py" line="238"/>
         <source>do:</source>
         <translation>to:</translation>
+    </message>
+    <message>
+        <location filename="../ui/dock.py" line="609"/>
+        <location filename="../ui/quick_parcel.py" line="116"/>
+        <source>działka </source>
+        <translation>parcel </translation>
     </message>
     <message>
         <location filename="../ui/admin_units.py" line="143"/>
@@ -1542,37 +1717,37 @@ You can use * and ? as wildcards.</translation>
         <translation>sheet ID, e.g. M-34-64</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="463"/>
+        <location filename="../ui/widgets.py" line="465"/>
         <source>narysowany prostokąt</source>
         <translation>drawn rectangle</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="464"/>
+        <location filename="../ui/widgets.py" line="466"/>
         <source>narysowany wielokąt</source>
         <translation>drawn polygon</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="590"/>
+        <location filename="../ui/widgets.py" line="595"/>
         <source>nieaktualnych w słowniku</source>
         <translation>outdated in the dictionary</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="590"/>
+        <location filename="../ui/widgets.py" line="595"/>
         <source>nowych</source>
         <translation>new</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="798"/>
+        <location filename="../ui/widgets.py" line="837"/>
         <source>np. 123/4</source>
         <translation>e.g. 123/4</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="789"/>
+        <location filename="../ui/widgets.py" line="828"/>
         <source>np. Krzyki albo 026401_1.0012</source>
         <translation>e.g. Krzyki or 026401_1.0012</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="886"/>
+        <location filename="../ui/widgets.py" line="958"/>
         <source>np. ProjektA</source>
         <translation>e.g. ProjectA</translation>
     </message>
@@ -1582,13 +1757,18 @@ You can use * and ? as wildcards.</translation>
         <translation>e.g. Warszawa, 14, 1462, 146201_1</translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="230"/>
+        <location filename="../ui/widgets.py" line="849"/>
+        <source>np. Warszawa, Wspólna 2</source>
+        <translation>e.g. Warszawa, Wspólna 2</translation>
+    </message>
+    <message>
+        <location filename="../processing/algorithms.py" line="236"/>
         <source>obiekt</source>
         <translation>feature</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="648"/>
-        <location filename="../ui/dock.py" line="645"/>
+        <location filename="../ui/dock.py" line="714"/>
+        <location filename="../ui/dock.py" line="711"/>
         <source>obiektów → </source>
         <translation>features → </translation>
     </message>
@@ -1600,7 +1780,7 @@ You can use * and ? as wildcards.</translation>
         <translation>district</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="467"/>
+        <location filename="../ui/widgets.py" line="470"/>
         <source>obręb {0}, działka {1}</source>
         <translation>district {0}, parcel {1}</translation>
     </message>
@@ -1610,22 +1790,22 @@ You can use * and ? as wildcards.</translation>
         <translation>approx. </translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="150"/>
+        <location filename="../ui/eziudp.py" line="151"/>
         <source>pierwszy: </source>
         <translation>first: </translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="388"/>
+        <location filename="../ui/dock.py" line="393"/>
         <source>plików: </source>
         <translation>files: </translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="1061"/>
+        <location filename="../ui/widgets.py" line="1133"/>
         <source>pobrano obiektów: </source>
         <translation>features downloaded: </translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="152"/>
+        <location filename="../ui/eziudp.py" line="153"/>
         <source>pominięto warstw, których powiat nie udostępnia: </source>
         <translation>layers not provided by the county skipped: </translation>
     </message>
@@ -1635,18 +1815,18 @@ You can use * and ? as wildcards.</translation>
         <translation>county</translation>
     </message>
     <message>
-        <location filename="../eziudp_wfs_task.py" line="567"/>
+        <location filename="../eziudp_wfs_task.py" line="587"/>
         <source>powiat nie zgłosił usługi WFS do EZiUDP</source>
         <translation>the county has not registered a WFS service in EZiUDP</translation>
     </message>
     <message>
-        <location filename="../eziudp_wfs_task.py" line="462"/>
-        <location filename="../ui/eziudp.py" line="109"/>
+        <location filename="../eziudp_wfs_task.py" line="482"/>
+        <location filename="../ui/eziudp.py" line="110"/>
         <source>powiatów: </source>
         <translation>counties: </translation>
     </message>
     <message>
-        <location filename="../ui/eziudp.py" line="150"/>
+        <location filename="../ui/eziudp.py" line="151"/>
         <source>problemów: </source>
         <translation>problems: </translation>
     </message>
@@ -1667,7 +1847,7 @@ You can use * and ? as wildcards.</translation>
         <translation>temporary</translation>
     </message>
     <message>
-        <location filename="../eziudp_wfs_task.py" line="679"/>
+        <location filename="../eziudp_wfs_task.py" line="702"/>
         <source>usługa nie odpowiada jak WFS 2.0 ani 1.1</source>
         <translation>the service responds neither as WFS 2.0 nor 1.1</translation>
     </message>
@@ -1687,7 +1867,7 @@ You can use * and ? as wildcards.</translation>
         <translation>layer</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="465"/>
+        <location filename="../ui/widgets.py" line="467"/>
         <source>warstwa </source>
         <translation>layer </translation>
     </message>
@@ -1697,7 +1877,7 @@ You can use * and ? as wildcards.</translation>
         <translation>layers</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="463"/>
+        <location filename="../ui/widgets.py" line="465"/>
         <source>widok mapy</source>
         <translation>map view</translation>
     </message>
@@ -1719,7 +1899,7 @@ You can use * and ? as wildcards.</translation>
         <translation>coordinates from the service lie outside the requested scope (different CRS or axis order)</translation>
     </message>
     <message>
-        <location filename="../ui/widgets.py" line="821"/>
+        <location filename="../ui/widgets.py" line="890"/>
         <source>wybierzesz właściwy przy pobieraniu.</source>
         <translation>you will choose the right one when downloading.</translation>
     </message>
@@ -1734,12 +1914,12 @@ You can use * and ? as wildcards.</translation>
         <translation>from the plugin release</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="642"/>
+        <location filename="../ui/dock.py" line="708"/>
         <source>zapytania nie powiodły się</source>
         <translation>queries failed</translation>
     </message>
     <message>
-        <location filename="../ui/dock.py" line="644"/>
+        <location filename="../ui/dock.py" line="710"/>
         <source>zapytań nie powiodło się</source>
         <translation>queries failed</translation>
     </message>
@@ -1754,7 +1934,7 @@ You can use * and ? as wildcards.</translation>
         <translation>Source: </translation>
     </message>
     <message>
-        <location filename="../processing/algorithms.py" line="259"/>
+        <location filename="../processing/algorithms.py" line="265"/>
         <source>…albo tabela z identyfikatorami</source>
         <translation>…or a table with identifiers</translation>
     </message>

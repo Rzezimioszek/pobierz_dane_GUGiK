@@ -48,9 +48,11 @@ WKB_MULTIPOLYGON = Qgis.WkbType.MultiPolygon
 LAYER_VECTOR = Qgis.LayerType.Vector
 if hasattr(Qgis, "LayerFilter"):  # QGIS 3.34+
     LAYER_FILTER_POLYGON = Qgis.LayerFilter.PolygonLayer
+    LAYER_FILTER_GEOMETRY = Qgis.LayerFilter.HasGeometry
 else:  # QGIS 3.30–3.32
     from qgis.core import QgsMapLayerProxyModel
     LAYER_FILTER_POLYGON = QgsMapLayerProxyModel.PolygonLayer
+    LAYER_FILTER_GEOMETRY = QgsMapLayerProxyModel.HasGeometry
 
 
 # ------------------------------------------------------------- QDomDocument

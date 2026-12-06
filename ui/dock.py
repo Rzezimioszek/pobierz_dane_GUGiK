@@ -255,12 +255,12 @@ class PD_GUGiKDock(QDockWidget):
             return tr("Narysuj wielokąt na mapie (przycisk „Rysuj na mapie…”).")
         if scope.kind == "layer":
             if scope.layer is None:
-                return tr("Wybierz warstwę poligonową.")
+                return tr("Wybierz warstwę z obiektami (poligony, linie lub punkty).")
             if scope.selected_only and scope.layer.selectedFeatureCount() == 0:
                 return tr("Zaznacz obiekty na wybranej warstwie albo odznacz „Tylko zaznaczone”.")
         if sel.eziudp and eziudp.scope_problem(scope):
             return eziudp.scope_problem(scope)
-        if scope.kind in ("ids", "obreb") and sel.skorowidz is not None:
+        if scope.kind in ("ids", "obreb", "address") and sel.skorowidz is not None:
             return tr("Dla skorowidzów wybierz zakres: jednostkę, mapę albo warstwę.")
         if scope.kind == "ids" and not scope.ids:
             return tr("Wpisz identyfikatory albo wczytaj je z pliku.")
@@ -271,6 +271,11 @@ class PD_GUGiKDock(QDockWidget):
                 return tr("Nie znaleziono obrębu o tej nazwie – wpisz jego kod, np. 146501_1.0001.")
             if not self._parcel_sources(sel):
                 return tr("Wyszukiwanie po obrębie i numerze dotyczy działek – zaznacz działki EGiB lub RCN.")
+        if scope.kind == "address":
+            if not scope.address:
+                return tr("Wpisz adres, np. Warszawa, Wspólna 2.")
+            if not self._parcel_sources(sel):
+                return tr("Wyszukiwanie po adresie dotyczy działek – zaznacz działki EGiB lub RCN.")
         return ""
 
     @staticmethod
@@ -443,6 +448,8 @@ class PD_GUGiKDock(QDockWidget):
                 self._download(s, self._id_queries(s, scope.ids), out, scope.describe())
         elif scope.kind == "obreb":
             self._start_obreb(sel, scope, out)
+        elif scope.kind == "address":
+            self._start_address(sel, scope, out)
 
     # ------------------------------------------------------------------ po TERYT
 
@@ -520,8 +527,12 @@ class PD_GUGiKDock(QDockWidget):
         if len(feats) > 100 and not self.ask(
                 tr("Warstwa ma ") + str(len(feats)) + tr(" obiektów – każdy to osobne zapytanie. Kontynuować?")):
             return
-        geoms = [self._to_2180(f.geometry(), layer.crs()) for f in feats
-                 if f.hasGeometry() and not f.geometry().isEmpty()]
+        geoms = scope_mod.scope_geometries([self._to_2180(f.geometry(), layer.crs()) for f in feats
+                                            if f.hasGeometry() and not f.geometry().isEmpty()],
+                                           scope.buffer)
+        if not geoms:
+            self.notify(tr("Zakres jest pusty."), Qgis.MessageLevel.Warning)
+            return
         if sel.skorowidz is not None:
             self._search_skorowidz(sel, QgsGeometry.unaryUnion(geoms))
         for s in sel.sources:
@@ -545,16 +556,71 @@ class PD_GUGiKDock(QDockWidget):
                            out, parcel_id)
 
     def _choose_obreb(self, candidates) -> str:
-        dlg = QDialog(self)
-        dlg.setWindowTitle(tr("Wybierz obręb"))
-        dlg.setMinimumWidth(420)
-        lay = QVBoxLayout(dlg)
-        lay.addWidget(QLabel(tr("Jest kilka obrębów o tej nazwie. Wybierz właściwy:")))
-        lst = QListWidget()
+        items = []
         for t in candidates:
             info = self.units.obreby_teryt_to_info.get(t, {})
-            lst.addItem(f"{info.get('nazwa', t)} ({t}) – {tr('gmina')} {self.units.gmina_name(t) or '?'}, "
-                        f"{self.units.powiat_name(t) or '?'}")
+            items.append(f"{info.get('nazwa', t)} ({t}) – {tr('gmina')} {self.units.gmina_name(t) or '?'}, "
+                         f"{self.units.powiat_name(t) or '?'}")
+        i = self._choose(tr("Wybierz obręb"), tr("Jest kilka obrębów o tej nazwie. Wybierz właściwy:"), items)
+        return candidates[i] if i >= 0 else ""
+
+    def _start_address(self, sel, scope, out) -> None:
+        """Adres → punkt adresowy (geokodowanie GUGiK) → id działki (ULDK) → dane z usług zbiorczych."""
+        sources = self._parcel_sources(sel)
+        row = self.tasks.add(tr("Adres: ") + scope.address)
+        task = tasks.address_search(scope.address)
+        row.attach(task)
+
+        def found(addresses):
+            if not row.running or row.canceled:
+                return
+            if addresses is None:
+                row.finish(tr("Usługa geokodowania nie odpowiada: ") + net.friendly(task.error)
+                           if task.error else tr("Anulowano."), ok=False)
+                return
+            if not addresses:
+                row.finish(tr("Nie znaleziono adresu – wpisz miejscowość, ulicę i numer, "
+                              "np. Warszawa, Wspólna 2."), ok=False)
+                return
+            i = 0 if len(addresses) == 1 else self._choose(
+                tr("Wybierz adres"), tr("Pasuje kilka adresów. Wybierz właściwy:"),
+                [f"{a.label} – {a.unit}" if a.unit else a.label for a in addresses])
+            if i < 0:
+                row.finish(tr("Anulowano."), ok=False)
+                return
+            self._parcel_at_address(sources, addresses[i], out, row)
+        self._run(task, found)
+
+    def _parcel_at_address(self, sources, address, out, row) -> None:
+        task = tasks.parcel_at(address.x, address.y)
+        row.attach(task)
+
+        def got(parcel_id):
+            if not row.running or row.canceled:
+                return
+            if parcel_id is None:
+                row.finish(tr("ULDK nie odpowiada: ") + net.friendly(task.error)
+                           if task.error else tr("Anulowano."), ok=False)
+                return
+            if not parcel_id:
+                row.finish(tr("Pod adresem {0} ULDK nie znalazło działki.").format(address.label), ok=False)
+                return
+            log.info(f"[UI] Adres {address.label} ({address.x:.2f}, {address.y:.2f}) → działka {parcel_id}")
+            row.finish(address.label + " → " + tr("działka ") + parcel_id)
+            for s in sources:
+                self._download(s, [tasks.Query(filters.ids(s.id_field, [parcel_id]), label=parcel_id)],
+                               out, parcel_id)
+        self._run(task, got)
+
+    def _choose(self, title: str, prompt: str, items: list) -> int:
+        """Okno wyboru jednej pozycji z listy; numer pozycji albo -1 (anulowano)."""
+        dlg = QDialog(self)
+        dlg.setWindowTitle(title)
+        dlg.setMinimumWidth(420)
+        lay = QVBoxLayout(dlg)
+        lay.addWidget(QLabel(prompt))
+        lst = QListWidget()
+        lst.addItems(items)
         lst.setCurrentRow(0)
         lst.itemDoubleClicked.connect(lambda *_: dlg.accept())
         lay.addWidget(lst)
@@ -562,9 +628,9 @@ class PD_GUGiKDock(QDockWidget):
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
         lay.addWidget(buttons)
-        if dlg.exec() == QDialog.DialogCode.Accepted and lst.currentRow() >= 0:
-            return candidates[lst.currentRow()]
-        return ""
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            return lst.currentRow()
+        return -1
 
     # ------------------------------------------------------------------ pobieranie WFS
 

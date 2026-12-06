@@ -50,6 +50,7 @@ def test_qm_is_up_to_date_and_translates_panel():
             assert "Cadastral parcels (EGiB)" in dock.sources.selection().names()
             assert dock.scope.teryt.cmb_woj.itemText(0) == "- Select -"
             assert any(k.endswith("(county 1465)") for k in dock.units.name_to_teryt)
+            dock.scope.tabs.setCurrentIndex(0)           # zakładka „Jednostka” (inne testy zapamiętują inną)
             dock.scope.teryt.set_teryt("1465")           # podpowiedzi po angielsku nadal dają kod
             assert dock.scope.scope().teryt == "1465"
             assert "voivodeship" in dock.units.check("99x")[1]

@@ -135,3 +135,17 @@ def test_teryt_without_boundary_fails_clearly(server, _alg, monkeypatch):
     _, ok = alg.run({"SOURCE": i, "TERYT": "9999", "OUTPUT": "memory:"},
                     QgsProcessingContext(), QgsProcessingFeedback())
     assert not ok and server.requests == []
+
+
+def test_layer_accepts_points_with_buffer(server, _alg):
+    """Punkt bez bufora: działka pod punktem; z buforem 25 m – także sąsiednie (co 20 m)."""
+    from qgis.core import QgsFeature, QgsGeometry, QgsVectorLayer
+    alg, i = _alg("DownloadLayer")
+    pts = QgsVectorLayer("Point?crs=EPSG:2180", "punkty", "memory")
+    f = QgsFeature()
+    f.setGeometry(QgsGeometry.fromWkt("POINT(284005 366045)"))
+    pts.dataProvider().addFeatures([f])
+    out, _ = _run(alg, {"SOURCE": i, "INPUT": pts})
+    assert out.featureCount() == 1
+    out, _ = _run(alg, {"SOURCE": i, "INPUT": pts, "BUFFER": 25})
+    assert out.featureCount() == 3
