@@ -270,9 +270,11 @@ def _read_snapshot(
     teryt: str,
     wfs_url: str,
     task_check_cancelled,
+    touching: bool = False,
 ) -> tuple:
     """
     Czyta obiekty z warstwy WFS (w wątku zadania) bez dotykania projektu.
+    Przycięcie do `clip_geom` jak w layers.keeper (touching – także obiekty styczne).
     Zwraca (pola QgsFields z polami meta, typ geometrii, [{'geom', 'attrs'}]).
     Warstwy powstają później, w głównym wątku (EziudpWfsTask.finished).
     """
@@ -287,6 +289,7 @@ def _read_snapshot(
     transform = None
     if src_crs.isValid() and src_crs != tgt_crs:
         transform = QgsCoordinateTransform(src_crs, tgt_crs, QgsCoordinateTransformContext())
+    keep = layers.keeper(clip_geom, touching)
 
     features = []
     for src_feat in wfs_layer.getFeatures():
@@ -297,7 +300,7 @@ def _read_snapshot(
             continue
         if transform:
             geom.transform(transform)
-        if clip_geom is not None and not geom.intersects(clip_geom):
+        if keep is not None and not keep(geom):
             continue
         attrs = {n: src_feat.attribute(n) for n in names}
         attrs["teryt_powiatu"] = teryt
@@ -329,6 +332,7 @@ def _read_direct(
     wfs_url: str,
     task_check_cancelled,
     on_progress=None,
+    touching: bool = False,
 ) -> tuple:
     """
     Własny klient: GetFeature WFS 2.0 z BBOX, duże zakresy kaflami, własny parser GML.
@@ -368,11 +372,33 @@ def _read_direct(
             raise RuntimeError(server_error(error))
         return gml.number_matched(text)
 
+    def swapped_axes() -> bool:
+        """
+        Pusty wynik: czy ten sam prostokąt z osiami w kolejności E, N coś zwraca?
+        Jeśli tak, usługa czyta BBOX odwrotnie i pusty wynik jest pozorny. Jedno małe
+        zapytanie zamiast pobierania całej warstwy powiatu dostawcą WFS QGIS.
+        """
+        params = {**params_for(None), "count": 1,
+                  "bbox": f"{rect.xMinimum()},{rect.yMinimum()},{rect.xMaximum()},{rect.yMaximum()},"
+                          f"{URN_2180}"}
+        try:
+            text = net.get(session, base_url, params, timeout=60).text
+        except Exception as exc:     # brak dowodu na zamienione osie – wynik zostaje pusty
+            QgsMessageLog.logMessage(f"[EziudpWfsTask] {layer_name} ({teryt}): sprawdzenie osi "
+                                     f"nieudane ({exc})", LOG_TAG, Qgis.MessageLevel.Info)
+            return False
+        return not gml.service_exception(text) and bool(gml.parse_features(text))
+
     features, geom_type = [], ""
     try:
         fetcher = TileFetcher(request, task_check_cancelled, on_progress=on_progress,
                               label=f"{layer_name} ({teryt})", hits=hits)
         raw = fetcher.fetch(rect, clip_geom)
+        if not raw and rect is not None and not fetcher.stopped and not task_check_cancelled() \
+                and swapped_axes():
+            # usługa czyta BBOX w kolejności osi E, N – pusty wynik jest pozorny
+            raise RuntimeError(tr("współrzędne z usługi leżą poza pytanym zakresem "
+                                  "(inny układ albo kolejność osi)"))
     finally:
         with contextlib.suppress(Exception):
             session.close()
@@ -390,7 +416,7 @@ def _read_direct(
         raise RuntimeError(tr("współrzędne z usługi leżą poza pytanym zakresem "
                               "(inny układ albo kolejność osi)"))
     if clip_geom is not None:
-        features = layers.clip(features, clip_geom)
+        features = layers.clip(features, clip_geom, touching)
     if features:
         geom_type = QgsWkbTypes.displayString(QgsWkbTypes.multiType(features[0]["geom"].wkbType()))
     return None, geom_type, features
@@ -406,6 +432,7 @@ class EziudpWfsTask(QgsTask):
     danych, np. „Dzialki_0401”, „Dzialki_0402” (z prefiksem z kroku 3).
 
     rect / clip_geom (EPSG:2180) – zakres z kroku 2; bez nich cały powiat.
+    touching – przy przycięciu do clip_geom zostają też obiekty tylko styczne do granicy.
     pairs – ponowienie: tylko wskazane (teryt, klucz warstwy).
     names – nazwy warstw z poprzedniego pobrania (ponowienie dopisuje do tych samych
             warstw także przy „osobnej warstwie dla każdego pobrania”).
@@ -428,6 +455,7 @@ class EziudpWfsTask(QgsTask):
         scope_text: str = "",
         powiat_rects: Optional[dict] = None,
         names: Optional[dict] = None,
+        touching: bool = False,
     ):
         labels = [tr(AVAILABLE_LAYERS_BY_KEY[k]["label"]) for k in layer_keys
                   if k in AVAILABLE_LAYERS_BY_KEY]
@@ -448,6 +476,7 @@ class EziudpWfsTask(QgsTask):
         self._report = EziudpWfsReport(total_teryts=len(self.teryt_list))
         self._bbox_rect = QgsRectangle(rect) if rect is not None and not rect.isEmpty() else None
         self._clip_geom = clip_geom if clip_geom is not None and not clip_geom.isEmpty() else None
+        self._touching = touching
         # Cały powiat: prostokąt powiatu pozwala pobierać kaflami zamiast stronicować
         self._powiat_rects = powiat_rects or {}
         self._count = 0
@@ -600,15 +629,11 @@ class EziudpWfsTask(QgsTask):
         try:
             fields, geom_type, features = _read_direct(
                 base_url, wfs_layer_name, rect, self._clip_geom, teryt, wfs_url,
-                self.isCanceled, self._progress(self._count))
+                self.isCanceled, self._progress(self._count), touching=self._touching)
+            # Pusty wynik jest prawdziwy: przy odwrotnej kolejności osi _read_direct zgłasza
+            # wyjątek (sprawdzenie jednym zapytaniem) i dopiero wtedy jest dostawca WFS QGIS –
+            # bez tego mały, pusty zakres kończył się pobraniem całej warstwy powiatu.
             version = "2.0.0 (kafle)"
-            if not features and rect is not None and not self.isCanceled():
-                # pusty zakres bywa skutkiem innej kolejności osi BBOX – sprawdza dostawca QGIS
-                # (także dla całego powiatu: tam BBOX to prostokąt powiatu)
-                QgsMessageLog.logMessage(
-                    f"[EziudpWfsTask] TERYT {teryt} '{wfs_layer_name}': 0 obiektów w zakresie – "
-                    f"sprawdzam dostawcą WFS QGIS.", LOG_TAG, Qgis.MessageLevel.Info)
-                features = None
         except Exception as exc:
             QgsMessageLog.logMessage(
                 f"[EziudpWfsTask] TERYT {teryt} '{wfs_layer_name}': własny klient nie pobrał danych "
@@ -653,7 +678,7 @@ class EziudpWfsTask(QgsTask):
         if wfs_vl is None:
             raise RuntimeError(tr("usługa nie odpowiada jak WFS 2.0 ani 1.1"))
         fields, geom_type, features = _read_snapshot(wfs_vl, self._clip_geom, teryt, wfs_url,
-                                                     self.isCanceled)
+                                                     self.isCanceled, self._touching)
         del wfs_vl   # zwalnia połączenie i pamięć
         if not features and self._bbox_rect is not None and self._clip_geom is not None \
                 and not self.isCanceled():
@@ -663,7 +688,7 @@ class EziudpWfsTask(QgsTask):
             wfs_vl2, version2 = _try_wfs_layer(base_url, wfs_layer_name, None)
             if wfs_vl2 is not None:
                 fields, geom_type, features = _read_snapshot(wfs_vl2, self._clip_geom, teryt, wfs_url,
-                                                             self.isCanceled)
+                                                             self.isCanceled, self._touching)
                 del wfs_vl2
                 version = version2
         return fields, geom_type, features, version

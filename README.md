@@ -12,6 +12,8 @@ Wtyczka prowadzi przez trzy kroki – **co pobrać → skąd → jak zapisać** 
 
 - QGIS **3.30** lub nowszy, w tym **QGIS 4** (Qt6)
 - dostęp do internetu; serwer proxy ustawiony w QGIS (*Ustawienia → Opcje → Sieć*) jest używany automatycznie
+- dane obejmują wyłącznie obszar Polski
+- biblioteka `requests` (dostarczana z QGIS); opcjonalnie `defusedxml` (bezpieczniejsze czytanie XML) i `pysocks` (tylko dla proxy SOCKS5) – na Windows z *OSGeo4W Shell*: `python -m pip install defusedxml pysocks`
 - interfejs po polsku albo po angielsku – według języka QGIS (każdy język inny niż polski dostaje wersję angielską)
 
 ## Instalacja
@@ -44,6 +46,8 @@ Zaznacz warstwy na liście albo wpisz fragment nazwy w polu wyszukiwania.
 | **Obręb** | nazwa albo kod obrębu i numery działek |
 
 Wybrany zakres podświetla się na mapie, zanim cokolwiek zostanie pobrane. Kod TERYT spoza słownika wtyczki (np. nowy obręb) też działa – sprawdza go granica z PRG.
+
+Pobierane są obiekty leżące w zakresie albo częściowo w nim. Obiekty, które tylko stykają się z granicą – np. sąsiednie gminy z warstwy granic gmin albo działki sąsiadów przy granicy obrębu – są pomijane (z tolerancją 0,5 m, bo granice z PRG i działki z EGiB nie są uzgodnione co do centymetra). W zakładce **Jednostka** można je dołączyć opcją **Dołącz obiekty styczne do granicy**.
 
 ### 3. Jak zapisać
 
@@ -83,7 +87,7 @@ Działa to tak samo jak dla usług zbiorczych: zakres wybierasz w kroku 2 (jedno
 
 W *Przyborniku Processing → Pobierz dane GUGiK* są trzy algorytmy do modeli, trybu wsadowego i skryptów:
 
-- **Pobierz dla jednostki (TERYT)**
+- **Pobierz dla jednostki (TERYT)** – z opcjami „Dokładna granica” i „Dołącz obiekty styczne do granicy”; gmina także jako 7 cyfr (`1465011`)
 - **Pobierz dla zasięgu warstwy**
 - **Pobierz według listy identyfikatorów** (z tekstu albo z pola tabeli)
 
@@ -126,7 +130,7 @@ Błędy i propozycje: [zgłoszenia na GitHubie](https://github.com/GlownyUrzadGe
 
 ## Historia zmian
 
-Najnowsza wersja: **1.9.20**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
+Najnowsza wersja: **1.9.21**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
 
 ### Co nowego od 1.3.0
 
@@ -147,6 +151,20 @@ Wersje 1.9.x to praktycznie nowa wtyczka – ta sama nazwa i ustawienia, nowy pa
 ### 1.9 — nowa wtyczka, droga do 2.0
 
 <details open>
+<summary><b>1.9.21</b> – Bez obiektów stycznych do granicy, dokładny kształt dużych jednostek</summary>
+
+- **Zakres:** pobierane są obiekty leżące w zakresie lub częściowo w nim; obiekty tylko styczne do granicy (sąsiednie gminy, powiaty i obręby z PRG, działki sąsiadów nachodzące na granicę o ułamki m²) są pomijane – tolerancja 0,5 m. Dotyczy jednostki, wielokąta, warstwy i usług powiatowych
+- **Nowa opcja** „Dołącz obiekty styczne do granicy (np. sąsiednie jednostki)” w zakładce *Jednostka* (zapamiętywana) i w algorytmie Processing „Pobierz dla jednostki (TERYT)”; dla EGiB i RCN pomija wtedy filtr po kodzie TERYT
+- **Poprawka:** „Dokładny kształt jednostki” dla powiatu czy dużej gminy – granica z PRG (tysiące wierzchołków) dawała zapytanie ponad 100 KB, które serwer odrzucał; teraz zapytanie ma najwyżej 100 wierzchołków (otoczka wypukła albo prostokąt), a wynik jest przycinany do granicy. W Processing opcja domyślnie wyłączona
+- **Poprawka:** Processing przyjmuje kod gminy bez podkreślenia (`1465011` = `146501_1`), jak panel
+- Odrzucenie wielokąta przez serwer kodem 4xx (nie tylko komunikatem błędu) przełącza na prostokąt z przycięciem
+- Sieć: ponawianie w jednym miejscu (wcześniej do 12 prób po 180 s przy zawieszonym serwerze), osobny limit 20 s na połączenie, połączenia utrzymywane między zapytaniami – szybsze pobieranie kaflami
+- **Usługi powiatowe:** pusty zakres nie pobiera już całej warstwy powiatu dostawcą WFS QGIS; jedno małe zapytanie sprawdza, czy usługa nie czyta osi BBOX odwrotnie
+- Opis wtyczki: ograniczenia (tylko Polska, internet) i zależności opcjonalne
+
+</details>
+
+<details>
 <summary><b>1.9.20</b> – Działa znowu w QGIS 3.30–3.36</summary>
 
 - **Poprawka:** w QGIS 3.30–3.36 (np. 3.34 LTR) każdy zapis warstwy kończył się błędem „`QgsField()`: arguments did not match any overloaded call … unexpected type 'Type'” – typ pola podawany jest teraz w postaci, którą rozumie dana wersja QGIS (`QVariant` przed 3.38, `QMetaType` od 3.38)

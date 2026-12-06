@@ -100,6 +100,33 @@ def test_teryt_uses_prg_boundary(server, _alg, monkeypatch):
     assert "BBOX" in flt and "1465*" in flt
 
 
+def test_teryt_gmina_without_underscore_and_default_bbox(server, _alg, monkeypatch):
+    """Gmina wpisana jako 7 cyfr (1465011) = 146501_1; domyślnie prostokąt + kod, nie cała granica."""
+    from qgis.core import QgsGeometry
+    scope = mod("core.scope")
+    asked = []
+    monkeypatch.setattr(scope, "boundary", lambda teryt: asked.append(teryt) or QgsGeometry.fromWkt(
+        "POLYGON((284000 366000, 284100 366000, 284100 366100, 284000 366000))"))
+    alg, i = _alg("DownloadTeryt")
+    out, _ = _run(alg, {"SOURCE": i, "TERYT": "1465011"})
+    assert asked == ["146501_1"] and out.featureCount() == 25
+    flt = server.requests[0]["filter"]
+    assert "BBOX" in flt and "Intersects" not in flt and "146501_1*" in flt
+
+
+def test_teryt_touching_parameter(server, _alg, monkeypatch):
+    """Parametr „Dołącz obiekty styczne”: EGiB bez filtra po kodzie, domyślnie wyłączony."""
+    from qgis.core import QgsGeometry
+    scope = mod("core.scope")
+    monkeypatch.setattr(scope, "boundary", lambda teryt: QgsGeometry.fromWkt(
+        "POLYGON((284000 366000, 284100 366000, 284100 366100, 284000 366000))"))
+    alg, i = _alg("DownloadTeryt")
+    assert alg.parameterDefinition("TOUCHING").defaultValue() is False
+    out, _ = _run(alg, {"SOURCE": i, "TERYT": "1465", "TOUCHING": True})
+    assert out.featureCount() > 0
+    assert "1465*" not in server.requests[0]["filter"]
+
+
 def test_teryt_without_boundary_fails_clearly(server, _alg, monkeypatch):
     from qgis.core import QgsProcessingContext, QgsProcessingFeedback
     scope = mod("core.scope")

@@ -8,7 +8,7 @@ qgisMinimumVersion=3.30
 qgisMaximumVersion=4.99
 supportsQt6=True
 description=Pobieranie danych z usług GUGiK: EGiB, RCN, PRG, PRNG, pliki ze skorowidzów (ortofotomapa, LIDAR, NMT/NMPT) i powiatowe WFS z EZiUDP. Download data from Polish GUGiK services (cadastre, real estate prices, boundaries, place names, sheet indexes).
-version=1.9.20
+version=1.9.21
 author=Główny Urząd Geodezji i Kartografii (GUGiK) - Łukasz Świątek
 email=uslugi.iip@gugik.gov.pl
 
@@ -16,6 +16,16 @@ about=Oficjalna wtyczka Głównego Urzędu Geodezji i Kartografii.
 	
 	Wtyczka służy do pobierania obiektów ze zbiorczych usług WFS udostępnianych przez Główny Urząd Geodezji i Kartografii.
 	The plugin is used to download objects from aggregate WFS services provided by the Head Office of Geodesy and Cartography.
+	
+	Ograniczenia i wymagania:
+	- dane obejmują wyłącznie obszar Polski (usługi GUGiK, ULDK, PRG oraz usługi powiatowe zgłoszone do EZiUDP),
+	- wymagany dostęp do internetu; serwer proxy ustawiony w QGIS (Ustawienia → Opcje → Sieć) jest używany automatycznie,
+	- korzysta z biblioteki requests dostarczanej z QGIS; opcjonalnie defusedxml (bezpieczniejsze czytanie XML) i pysocks (tylko dla proxy SOCKS5) – bez nich wtyczka działa.
+	
+	Restrictions and requirements:
+	- data covers Poland only (GUGiK services, ULDK, PRG and county WFS services registered in EZiUDP),
+	- an internet connection is required; the proxy configured in QGIS (Settings → Options → Network) is used automatically,
+	- uses the requests library shipped with QGIS; optional: defusedxml (safer XML parsing) and pysocks (SOCKS5 proxy only) – the plugin works without them. On Windows they can be installed from the OSGeo4W Shell: python -m pip install defusedxml pysocks
 
 tracker=https://github.com/GlownyUrzadGeodezjiIKartografii/pobierz_dane_GUGiK/issues
 repository=https://github.com/GlownyUrzadGeodezjiIKartografii/pobierz_dane_GUGiK
@@ -27,6 +37,12 @@ repository=https://github.com/GlownyUrzadGeodezjiIKartografii/pobierz_dane_GUGiK
 hasProcessingProvider=yes
 # Uncomment the following line and add your changelog:
 changelog=
+	1.9.21:
+	- obiekty tylko styczne do granicy jednostki (np. sąsiednie gminy, działki sąsiadów) nie są już pobierane; opcja „Dołącz obiekty styczne do granicy” w zakładce Jednostka i w Processing
+	- „Dokładny kształt jednostki” działa dla dużych jednostek (wcześniej serwer odrzucał zbyt długie zapytanie); w Processing domyślnie wyłączony
+	- Processing przyjmuje kod gminy bez podkreślenia (1465011)
+	- szybsze pobieranie kaflami (utrzymywane połączenia) i krótsze oczekiwanie na niedostępny serwer
+	- usługi powiatowe: pusty zakres nie pobiera już całej warstwy powiatu
 	1.9.20 – poprawka:
 	- QGIS 3.30–3.36 (np. 3.34 LTR): zapis warstw kończył się błędem „QgsField(): … unexpected type 'Type'” – naprawione; działa też zakres „Warstwa” w QGIS 3.30–3.32
 	1.9.19 – nowa wersja wtyczki (zmiany od 1.3.0):

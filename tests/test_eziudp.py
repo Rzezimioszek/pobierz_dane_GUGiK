@@ -209,9 +209,9 @@ def test_task_falls_back_to_qgis_provider(monkeypatch):
     assert t._report.failed_pairs == [("0226", "egib_dzi")] and "zły GML" in t._report.errors[0]
 
 
-def test_whole_county_empty_result_falls_back_to_provider(monkeypatch):
-    """Cały powiat idzie kaflami po prostokącie powiatu; 0 obiektów (np. inna kolejność osi) → dostawca QGIS."""
-    from qgis.core import QgsFields, QgsGeometry, QgsRectangle
+def test_empty_result_is_final_without_provider(monkeypatch):
+    """Własny klient odpowiedział 0 obiektów → wynik pusty; bez pobierania całej warstwy dostawcą QGIS."""
+    from qgis.core import QgsRectangle
     task = importlib.import_module(f"{PLUGIN_NAME}.eziudp_wfs_task")
     layers = importlib.import_module(f"{PLUGIN_NAME}.core.layers")
     ez = importlib.import_module(f"{PLUGIN_NAME}.eziudp_client")
@@ -224,14 +224,57 @@ def test_whole_county_empty_result_falls_back_to_provider(monkeypatch):
         rects.append(rect)
         return None, "", []
     monkeypatch.setattr(task, "_read_direct", direct)
-    feat = {"geom": QgsGeometry.fromWkt("POINT(1 2)"), "attrs": {"teryt_powiatu": "0226"}}
     provider = []
     monkeypatch.setattr(task.EziudpWfsTask, "_read_with_provider",
-                        lambda self, *a: provider.append(a) or (QgsFields(), "Point", [feat], "1.1.0"))
+                        lambda self, *a: provider.append(a) or (None, "", [], ""))
     t = task.EziudpWfsTask(["0226"], ["egib_dzi"], output=layers.Output(None, False),
                            powiat_rects={"0226": QgsRectangle(0, 0, 10, 10)})
     assert t.run()
-    assert rects[0] == QgsRectangle(0, 0, 10, 10) and provider and t._report.total_features == 1
+    assert rects[0] == QgsRectangle(0, 0, 10, 10) and not provider
+    assert t._report.total_features == 0 and not t._report.failed_pairs
+
+
+def test_direct_client_detects_swapped_bbox_axes():
+    """Pusty wynik: jedno zapytanie z osiami E, N – coś zwraca → wyjątek (dalej dostawca QGIS)."""
+    import os
+    os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+    import pytest
+    from fake_wfs import FakeWfs
+    from qgis.core import QgsRectangle
+    task = importlib.import_module(f"{PLUGIN_NAME}.eziudp_wfs_task")
+    srv = FakeWfs(total=100, spatial=True)
+    try:
+        # naprawdę pusty zakres: odwrócone osie też nic nie dają → pusty wynik, bez wyjątku
+        _, _, feats = task._read_direct(srv.url, "ms:dzialki", QgsRectangle(600000, 500000, 600100, 500100),
+                                        None, "0226", srv.url, lambda: False)
+        assert feats == [] and srv.requests[-1]["count"] == "1"
+        # dane leżą tam, gdzie wskazuje prostokąt z osiami E, N → usługa czyta BBOX odwrotnie
+        with pytest.raises(RuntimeError, match="kolejność osi"):
+            task._read_direct(srv.url, "ms:dzialki", QgsRectangle(366000, 284000, 366100, 284100),
+                              None, "0226", srv.url, lambda: False)
+    finally:
+        srv.close()
+
+
+def test_direct_client_clip_respects_touching():
+    """Powiat, przycięcie do gminy: działki styczne do granicy tylko po zaznaczeniu opcji."""
+    import os
+    os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+    from fake_wfs import FakeWfs
+    from qgis.core import QgsGeometry
+    task = importlib.import_module(f"{PLUGIN_NAME}.eziudp_wfs_task")
+    area = QgsGeometry.fromWkt("POLYGON((284010 366000, 284050 366000, 284050 368000, "
+                               "284010 368000, 284010 366000))")
+    srv = FakeWfs(total=300, spatial=True)
+    try:
+        cols = {}
+        for touching in (False, True):
+            _, _, feats = task._read_direct(srv.url, "ms:dzialki", area.boundingBox(), area, "0226",
+                                            srv.url, lambda: False, touching=touching)
+            cols[touching] = {int(f["attrs"]["gml_id"].split(".")[1]) // 100 for f in feats}
+    finally:
+        srv.close()
+    assert cols[False] == {1, 2} and cols[True] == {0, 1, 2}
 
 
 def test_county_client_uses_hits_and_works_without_it():

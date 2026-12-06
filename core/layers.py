@@ -55,19 +55,50 @@ def apply_style(layer, name: Optional[str]) -> None:
 
 # ---------------------------------------------------------------- obiekty → warstwa
 
-def clip(features: list, geom: Optional[QgsGeometry]) -> list:
-    """Zostawia obiekty przecinające `geom` (filtr lokalny po zapytaniu BBOX)."""
+# Obiekt „w zakresie” = ma część wewnątrz zakresu pomniejszonego o tyle metrów. Odpadają
+# obiekty tylko styczne do granicy (sąsiednie gminy, powiaty, obręby z PRG mają z nią
+# wspólne wierzchołki) i działki sąsiadów nachodzące na granicę PRG o ułamki m²
+# (geometrie EGiB i PRG nie są ze sobą uzgodnione co do centymetra).
+TOUCH_TOLERANCE = 0.5
+
+
+def keeper(geom: Optional[QgsGeometry], touching: bool = False):
+    """
+    Funkcja QgsGeometry → bool: czy obiekt zostaje po przycięciu do `geom`; None, gdy bez przycinania.
+    touching=False – obiekt musi mieć część wewnątrz zakresu (wnętrze z tolerancją TOUCH_TOLERANCE),
+    touching=True  – wystarczy, że dotyka zakresu (także obiekty styczne do granicy).
+    Geometria przygotowana raz – szybkie sprawdzanie tysięcy obiektów względem granicy gminy.
+    """
     if geom is None or geom.isEmpty():
-        return features
-    # geometria przygotowana raz – szybkie sprawdzanie tysięcy obiektów względem granicy gminy
-    engine = QgsGeometry.createGeometryEngine(geom.constGet())
+        return None
+    area = geom
+    if not touching and QgsWkbTypes.geometryType(geom.wkbType()) == GEOM_POLYGON:
+        inner = geom.buffer(-TOUCH_TOLERANCE, 4)
+        if inner is not None and not inner.isNull() and not inner.isEmpty():
+            area = inner          # zakres węższy niż 2 × tolerancja – zostaje cały
+    engine = QgsGeometry.createGeometryEngine(area.constGet())
     engine.prepareGeometry()
+
+    def keep(g: QgsGeometry, _area=area) -> bool:   # _area: geometria żyje tak długo jak silnik
+        return not g.isNull() and engine.intersects(g.constGet())
+    return keep
+
+
+def clip_with(features: list, keep) -> list:
+    """Zostawia obiekty, dla których `keep` (z keeper) zwraca True; keep=None – wszystkie."""
+    if keep is None:
+        return features
     out = []
     for f in features:
         g = f["geom"] if isinstance(f["geom"], QgsGeometry) else QgsGeometry.fromWkt(f["geom"])
-        if not g.isNull() and engine.intersects(g.constGet()):
+        if keep(g):
             out.append(f)
     return out
+
+
+def clip(features: list, geom: Optional[QgsGeometry], touching: bool = False) -> list:
+    """Obiekty w zakresie `geom` (filtr lokalny po zapytaniu BBOX); patrz keeper."""
+    return clip_with(features, keeper(geom, touching))
 
 
 def split_lines_polygons(features: list) -> dict:

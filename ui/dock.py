@@ -473,7 +473,8 @@ class PD_GUGiKDock(QDockWidget):
                 row = rows[s.label]
                 if not row.running or row.canceled:   # anulowane przed pobraniem granicy
                     continue
-                q = scope_mod.teryt_query(s, teryt, geom, precise=scope.precise)
+                q = scope_mod.teryt_query(s, teryt, geom, precise=scope.precise,
+                                         touching=scope.touching)
                 self._download(s, [q], out, f"TERYT {teryt}", row=row)
         self._run(task, got_boundary)
 

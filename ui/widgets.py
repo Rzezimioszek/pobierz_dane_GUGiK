@@ -449,6 +449,7 @@ class Scope:
     kind: str                       # teryt | extent | rect | polygon | layer | ids | obreb
     teryt: str = ""
     precise: bool = False
+    touching: bool = False          # dołącz obiekty styczne do granicy jednostki
     rect = None                     # QgsRectangle w układzie mapy (extent / rect)
     geom = None                     # QgsGeometry w układzie mapy (polygon)
     layer = None                    # QgsVectorLayer
@@ -534,6 +535,15 @@ class ScopePicker(QWidget):
         self.chk_precise.setToolTip(tr("Zapytanie z dokładną granicą zamiast prostokąta – "
                                        "mniej zbędnych obiektów, wolniej."))
         lay.addWidget(self.chk_precise)
+        self.chk_touching = QCheckBox(tr("Dołącz obiekty styczne do granicy (np. sąsiednie jednostki)"))
+        self.chk_touching.setToolTip(tr(
+            "Domyślnie pobierane są obiekty leżące w jednostce lub częściowo w niej. Zaznacz, "
+            "żeby dołączyć też obiekty, które tylko stykają się z granicą – np. sąsiednie gminy "
+            "z warstwy granic gmin albo działki sąsiadów przy granicy."))
+        self.chk_touching.setChecked(QgsSettings().value(f"{SETTINGS}/touching", False, type=bool))
+        self.chk_touching.toggled.connect(
+            lambda on: QgsSettings().setValue(f"{SETTINGS}/touching", bool(on)))
+        lay.addWidget(self.chk_touching)
         row = QHBoxLayout()
         self.btn_show_unit = QPushButton(tr("Pokaż na mapie"))
         self.btn_show_unit.setToolTip(tr("Pobiera granicę z PRG i podświetla ją na mapie."))
@@ -820,7 +830,8 @@ class ScopePicker(QWidget):
         tab = self.TABS[self.tabs.currentIndex()]
         if tab == "teryt":
             return Scope("teryt", teryt=normalize_teryt(self.teryt.get_resolved_teryt()),
-                         precise=self.chk_precise.isChecked())
+                         precise=self.chk_precise.isChecked(),
+                         touching=self.chk_touching.isChecked())
         if tab == "map":
             s = Scope(self.map_mode())
             s.rect = self.drawn_rect if s.kind == "rect" else None

@@ -132,6 +132,32 @@ def test_unit_scope_fetches_boundary_then_parcels(dock):
     assert "25" in _rows(dock)[0].result.text()
 
 
+def test_unit_touching_option_is_remembered_and_passed(dock, monkeypatch):
+    """„Dołącz obiekty styczne”: domyślnie wyłączone, zapamiętane, trafia do zapytania TERYT."""
+    from qgis.core import QgsSettings
+    scope_mod = importlib.import_module(f"{PLUGIN_NAME}.core.scope")
+    widgets = importlib.import_module(f"{PLUGIN_NAME}.ui.widgets")
+    assert not dock.scope.chk_touching.isChecked() and not dock.scope.scope().touching
+    calls = []
+    real = scope_mod.teryt_query
+    monkeypatch.setattr(scope_mod, "teryt_query", lambda *a, **k: calls.append(k) or real(*a, **k))
+    dock.sources.select_labels(["dzialki (EGIB)"])
+    dock.scope.tabs.setCurrentIndex(ScopeTab.UNIT)
+    dock.scope.teryt.set_teryt("146501_1")
+    dock.scope.chk_touching.setChecked(True)
+    assert dock.scope.scope().touching
+    assert QgsSettings().value("pobierz_dane_GUGiK/touching", False, type=bool)
+    dock.start()
+    _wait(dock)
+    _wait(dock)
+    assert calls and calls[0]["touching"] is True
+    # nowy panel (np. po ponownym uruchomieniu QGIS) pamięta wybór
+    picker = widgets.ScopePicker(dock.units)
+    assert picker.chk_touching.isChecked()
+    dock.scope.chk_touching.setChecked(False)
+    assert not QgsSettings().value("pobierz_dane_GUGiK/touching", False, type=bool)
+
+
 def test_extent_to_gpkg(dock, tmp_path):
     from qgis.core import QgsCoordinateReferenceSystem, QgsRectangle
     dock.sources.select_labels(["dzialki (EGIB)"])
@@ -388,8 +414,8 @@ def test_eziudp_gmina_boundary_in_background(dock, monkeypatch):
         return QgsGeometry.fromWkt("POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))")
     monkeypatch.setattr(prg.PRGClient, "get_boundary_geometry", boundary)
     launched = []
-    monkeypatch.setattr(ez, "launch", lambda dock, keys, teryts, rect, clip, out, label, row=None, pairs=None:
-                        (launched.append((keys, teryts, rect, clip)), row.finish("ok")))
+    monkeypatch.setattr(ez, "launch", lambda dock, keys, teryts, rect, clip, out, label, row=None, pairs=None,
+                        touching=False: (launched.append((keys, teryts, rect, clip, touching)), row.finish("ok")))
 
     dock.sources.select_labels(["eziudp:egib_dzi"])
     dock.scope.tabs.setCurrentIndex(ScopeTab.UNIT)
@@ -402,8 +428,9 @@ def test_eziudp_gmina_boundary_in_background(dock, monkeypatch):
         QgsApplication.processEvents()
         time.sleep(0.02)
     assert threads == [False], "granica musi iść poza wątkiem interfejsu"
-    keys, teryts, bbox, clip = launched[0]
+    keys, teryts, bbox, clip, touching = launched[0]
     assert teryts == ["1465"] and not bbox.isEmpty() and clip.asWkt().startswith("Polygon")
+    assert touching is False                     # domyślnie bez obiektów stycznych
 
 
 def test_enter_starts_only_when_ready(dock, monkeypatch):

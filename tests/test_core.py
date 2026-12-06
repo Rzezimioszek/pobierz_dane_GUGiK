@@ -521,12 +521,13 @@ def test_polygon_tiles_skip_quadrants_outside_and_clip():
         task = tasks.WfsDownloadTask(src, scope.geometry_queries(src, [poly], "L"))
         task.run()
         got = {f["attrs"]["ID_DZIALKI"] for f in task.result.features}
+        # działki z częścią wewnątrz „L” – styczne do jego krawędzi odpadają (layers.keeper)
         expected = {f"022602_1.0003.{i}" for i in range(3000)
-                    if poly.intersects(QgsGeometry.fromWkt(
+                    if poly.intersection(QgsGeometry.fromWkt(
                         f"POLYGON(({284000 + (i // 100) * 20} {366000 + (i % 100) * 20}, "
                         f"{284010 + (i // 100) * 20} {366000 + (i % 100) * 20}, "
                         f"{284010 + (i // 100) * 20} {366010 + (i % 100) * 20}, "
-                        f"{284000 + (i // 100) * 20} {366000 + (i % 100) * 20}))"))}
+                        f"{284000 + (i // 100) * 20} {366000 + (i % 100) * 20}))")).area() > 0}
         assert got == expected
     finally:
         srv.close()
@@ -544,6 +545,128 @@ def test_polygon_filter_uses_urn_and_falls_back_to_bbox():
         task.run()
         assert task.result.errors == [] and task.result.features
         assert all(poly.intersects(QgsGeometry.fromWkt(f["geom"])) for f in task.result.features)
+    finally:
+        srv.close()
+
+
+def test_precise_teryt_filter_stays_small_and_clips():
+    """Granica PRG z tysiącami wierzchołków nie trafia wprost do zapytania GET (adres > 100 KB)."""
+    import math
+    import urllib.parse
+    from qgis.core import QgsGeometry
+    scope = mod("scope")
+    # „gwiazda” z 4000 wierzchołków – otoczka wypukła też ma ich za dużo → prostokąt
+    pts = [(284000 + (1000 if k % 2 else 700) * math.cos(2 * math.pi * k / 4000),
+            366000 + (1000 if k % 2 else 700) * math.sin(2 * math.pi * k / 4000)) for k in range(4000)]
+    star = QgsGeometry.fromWkt("POLYGON((" + ", ".join(f"{x} {y}" for x, y in pts + pts[:1]) + "))")
+    q = scope.teryt_query(_source("http://x"), "0201", star, precise=True)
+    assert len(urllib.parse.quote(q.filter_xml)) < 4000
+    assert q.clip_geom is star and "0201*" in q.filter_xml and q.extra_filter
+    # mały wielokąt – dokładny kształt
+    tri = QgsGeometry.fromWkt("POLYGON((284000 366000, 284100 366000, 284100 366100, 284000 366000))")
+    assert "Intersects" in scope.teryt_query(_source("http://x"), "0201", tri, precise=True).filter_xml
+    plain = scope.teryt_query(_source("http://x"), "0201", star)
+    assert "BBOX" in plain.filter_xml and plain.clip_geom is None
+
+
+def test_rejected_polygon_http_4xx_falls_back_to_bbox(monkeypatch):
+    """Serwer odrzuca wielokąt kodem 4xx (zamiast ExceptionReport) → prostokąt + przycięcie."""
+    import requests
+    from qgis.core import QgsGeometry
+    tasks, scope = mod("tasks"), mod("scope")
+    srv = FakeWfs(total=3000, spatial=True)
+    poly = QgsGeometry.fromWkt("POLYGON((284000 366000, 284100 366000, 284100 366100, 284000 366000))")
+    real_page = tasks.WfsClient.page
+
+    def page(self, filter_xml, *a, **k):
+        if "Intersects" in filter_xml:
+            resp = requests.Response()
+            resp.status_code = 414
+            raise requests.HTTPError("414 URI Too Long", response=resp)
+        return real_page(self, filter_xml, *a, **k)
+    monkeypatch.setattr(tasks.WfsClient, "page", page)
+    try:
+        src = _source(srv.url)
+        task = tasks.WfsDownloadTask(src, scope.geometry_queries(src, [poly], "trójkąt"))
+        task.run()
+        assert task.result.errors == [] and task.result.features
+        assert all(poly.intersects(QgsGeometry.fromWkt(f["geom"])) for f in task.result.features)
+    finally:
+        srv.close()
+
+
+def _f(wkt):
+    from qgis.core import QgsGeometry
+    return {"geom": QgsGeometry.fromWkt(wkt), "attrs": {"n": wkt}}
+
+
+def test_clip_default_keeps_inside_and_partly_inside_drops_touching():
+    """Domyślnie: obiekty w zakresie lub częściowo w nim; styczne i „nachodzące o włos” odpadają."""
+    layers = mod("layers")
+    from qgis.core import QgsGeometry
+    unit = QgsGeometry.fromWkt("POLYGON((0 0, 100 0, 100 100, 0 100, 0 0))")
+    inside = _f("POLYGON((10 10, 20 10, 20 20, 10 20, 10 10))")
+    across = _f("POLYGON((90 10, 110 10, 110 20, 90 20, 90 10))")            # 10 m w środku
+    neighbour = _f("POLYGON((100 0, 200 0, 200 100, 100 100, 100 0))")       # wspólna krawędź
+    corner = _f("POLYGON((100 100, 110 100, 110 110, 100 110, 100 100))")    # wspólny wierzchołek
+    sliver = _f("POLYGON((99.95 0, 200 0, 200 100, 99.95 100, 99.95 0))")    # nachodzi o 5 cm (EGiB/PRG)
+    far = _f("POLYGON((300 0, 310 0, 310 10, 300 10, 300 0))")
+    pt_in, pt_edge = _f("POINT(50 50)"), _f("POINT(100 50)")
+    line_cross, line_along = _f("LINESTRING(50 50, 150 50)"), _f("LINESTRING(100 0, 100 100)")
+    feats = [inside, across, neighbour, corner, sliver, far, pt_in, pt_edge, line_cross, line_along]
+
+    kept = layers.clip(feats, unit)
+    assert [f["attrs"]["n"] for f in kept] == [f["attrs"]["n"] for f in (inside, across, pt_in, line_cross)]
+    kept = layers.clip(feats, unit, touching=True)
+    assert far not in kept and len(kept) == len(feats) - 1
+
+
+def test_clip_narrow_scope_and_no_scope():
+    """Zakres węższy niż 2 × tolerancja (bufor do środka pusty) – bez zawężania; brak zakresu – wszystko."""
+    layers = mod("layers")
+    from qgis.core import QgsGeometry
+    strip = QgsGeometry.fromWkt("POLYGON((0 0, 100 0, 100 0.6, 0 0.6, 0 0))")
+    feats = [_f("POINT(50 0.3)"), _f("POINT(50 5)")]
+    assert [f["attrs"]["n"] for f in layers.clip(feats, strip)] == ["POINT(50 0.3)"]
+    assert layers.clip(feats, None) == feats and layers.keeper(QgsGeometry()) is None
+
+
+def test_teryt_query_touching_modes():
+    from qgis.core import QgsGeometry
+    scope, catalog = mod("scope"), mod("catalog")
+    unit = QgsGeometry.fromWkt("POLYGON((284000 366000, 284500 366000, 284500 366500, 284000 366000))")
+    gminy = catalog.source_for_label("A03_Granice_gmin (PRG_A)")
+    assert not scope.teryt_query(gminy, "020101_1", unit).touching
+    assert scope.teryt_query(gminy, "020101_1", unit, touching=True).touching
+    egib = _source("http://x")
+    plain = scope.teryt_query(egib, "0201", unit)
+    assert "0201*" in plain.filter_xml and plain.clip_geom is None
+    # kod TERYT decyduje o przynależności – przycięcie do granicy tylko „dotyka”
+    assert scope.teryt_query(egib, "0201", unit, precise=True).touching
+    # styczne dla EGiB: bez filtra po kodzie (kod zawsze wyklucza sąsiadów), przycięcie do granicy
+    near = scope.teryt_query(egib, "0201", unit, touching=True)
+    assert "0201*" not in near.filter_xml and not near.extra_filter
+    assert near.touching and near.clip_geom is unit
+
+
+def test_task_clip_drops_touching_parcels_unless_asked():
+    """Udawany serwer: działki 10×10 m co 20 m; zakres zaczyna się na prawej krawędzi pierwszej kolumny."""
+    from qgis.core import QgsGeometry
+    tasks, filters = mod("tasks"), mod("filters")
+    srv = FakeWfs(total=300, spatial=True)
+    try:
+        area = QgsGeometry.fromWkt("POLYGON((284010 366000, 284050 366000, 284050 368000, "
+                                   "284010 368000, 284010 366000))")
+        flt = filters.bbox("geom", 284010, 366000, 284050, 368000)
+        ids = {}
+        for touching in (False, True):
+            task = tasks.WfsDownloadTask(_source(srv.url), [tasks.Query(
+                flt, clip_geom=area, rect=area.boundingBox(), touching=touching)])
+            task.run()
+            ids[touching] = {int(f["attrs"]["ID_DZIALKI"].rsplit(".", 1)[1]) // 100
+                             for f in task.result.features}
+        assert ids[False] == {1, 2}            # kolumny 284020–284030 i 284040–284050 (w zakresie)
+        assert ids[True] == {0, 1, 2}          # + kolumna 284000–284010 styczna do zakresu
     finally:
         srv.close()
 

@@ -13,6 +13,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Optional
 
+import requests
 from qgis.core import QgsGeometry, QgsRectangle, QgsTask
 from qgis.PyQt.QtCore import pyqtSignal
 
@@ -37,12 +38,15 @@ class Query:
     `rect` (EPSG:2180) – zasięg zapytania; pozwala podzielić je na kafle, gdy
     serwer zgłosi więcej obiektów niż jedna strona. `extra_filter` – część
     filtra niezależna od położenia (np. kod TERYT), dokładana do każdego kafla.
+    `touching` – przy przycięciu zostają też obiekty tylko styczne do `clip_geom`
+    (domyślnie nie: obiekt musi mieć część wewnątrz – layers.keeper).
     """
     filter_xml: str
     clip_geom: Optional[QgsGeometry] = None
     label: str = ""
     rect: Optional[QgsRectangle] = None
     extra_filter: str = ""
+    touching: bool = False
 
 
 @dataclass
@@ -179,6 +183,7 @@ class WfsDownloadTask(QgsTask):
 
     def _run_query(self, query: Query, qi: int, n: int) -> list:
         total = {"n": -1}
+        keep = layers.keeper(query.clip_geom, query.touching)   # raz na zapytanie, nie na stronę
 
         def on_total(matched):
             if self.size_limit and matched > self.size_limit:
@@ -197,7 +202,7 @@ class WfsDownloadTask(QgsTask):
 
             def sink(features):
                 # przycięcie do zakresu od razu, żeby na mapę trafiało tylko to, co zostanie
-                kept = layers.clip(features, query.clip_geom)
+                kept = layers.clip_with(features, keep)
                 self._buffer.extend(kept)
                 self.result.count += len(kept)
                 self._flush()
@@ -212,14 +217,18 @@ class WfsDownloadTask(QgsTask):
 
         try:
             features = fetch(exact=True)
-        except RuntimeError as exc:
-            # Usługa bez obsługi fes:Intersects z wielokątem → prostokąt + przycięcie u nas
-            if "Intersects" not in query.filter_xml or query.rect is None or query.clip_geom is None:
+        except (RuntimeError, requests.HTTPError) as exc:
+            # Usługa bez obsługi fes:Intersects z wielokątem (ExceptionReport albo odrzucenie
+            # zapytania kodem 4xx, np. 400/414) → prostokąt + przycięcie u nas
+            rejected = not isinstance(exc, requests.HTTPError) or (
+                exc.response is not None and 400 <= exc.response.status_code < 500)
+            if not rejected or "Intersects" not in query.filter_xml or query.rect is None \
+                    or query.clip_geom is None:
                 raise
             log.warning(f"[Pobieranie] {self.source.label}: filtr wielokąta odrzucony ({exc}) – "
                         f"pobieram prostokąt otaczający i przycinam lokalnie")
             features = fetch(exact=False)
-        return layers.clip(features, query.clip_geom)
+        return layers.clip_with(features, keep)
 
     def _report(self, qi: int, n: int, done_in_query: int, matched: int = -1) -> None:
         self.count_changed.emit(self._prev + done_in_query)
