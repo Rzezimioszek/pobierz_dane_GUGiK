@@ -683,8 +683,12 @@ class PD_GUGiKDock(QDockWidget):
                 if source.opendata:
                     text += tr(" Dla całego powiatu lub województwa szybsza jest paczka opendata "
                                "(zakładka „Jednostka”).")
+                if result.failed:
+                    text += " " + tr("„Pobierz mimo to” ponowi też wcześniejsze nieudane "
+                                     "zapytania ({0}).").format(len(result.failed))
                 row.finish(text, ok=False)
-                rest = queries[result.too_large_at:]       # wcześniejsze zapytania są już w warstwie
+                # udane wcześniejsze zapytania są już w warstwie; nieudane idą jeszcze raz
+                rest = list(result.failed) + queries[result.too_large_at:]
                 row.offer_retry(lambda: self._download(source, rest, out, scope_text, tag=tag,
                                                        allow_large=True, writer=writer),
                                 tr("Pobierz mimo to"), tr("Pobierz wszystkie obiekty z tego zakresu"))

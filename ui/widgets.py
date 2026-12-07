@@ -574,6 +574,8 @@ class ScopePicker(QWidget):
             return
         self.teryt.set_obreby(gmina, known, tr("Obrębów ze słownika: ") + str(len(known))
                               + tr(" – sprawdzam aktualną listę w ULDK…"))
+        if any(t.key == gmina for t in self._uldk_tasks):
+            return          # ta gmina jest już sprawdzana (np. kod wpisany ręcznie wybiera ją dwa razy)
         task = tasks.RegionsTask(gmina, self.units.jednostki_for_gmina(gmina))
         task.done.connect(self._uldk_done)
         self._uldk_tasks.append(task)
@@ -583,7 +585,9 @@ class ScopePicker(QWidget):
         self._uldk_tasks = [t for t in self._uldk_tasks if t.key != gmina]
         if not obreby:
             known = self.units.obreby_for_gmina(gmina)
-            note = (tr("ULDK nie odpowiada – lista ze słownika ") if errors
+            note = (tr("Sprawdzanie w ULDK przerwane – lista ze słownika ")
+                    if errors == [tasks.REGIONS_CANCELED]
+                    else tr("ULDK nie odpowiada – lista ze słownika ") if errors
                     else tr("ULDK nie zwrócił obrębów – lista ze słownika ")) + self.units.date_text() + "."
             self.teryt.set_obreby(gmina, known, note)
             return

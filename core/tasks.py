@@ -190,14 +190,27 @@ class WfsDownloadTask(QgsTask):
                 raise TooLarge(matched)
             total["n"] = matched
 
+        # Czy błąd dotyczył zapytania z dokładnym filtrem (wielokąt, głębokość 0)? Tylko wtedy
+        # wolno pobrać zakres od nowa prostokątem; błąd na kaflu (BBOX) to zwykły błąd zapytania –
+        # ponowne pobieranie całości dublowałoby obiekty już zapisane w trakcie.
+        exact_failed = {"v": False}
+
         def fetch(exact: bool) -> list:
             def flt(rect, depth):
                 return query.filter_xml if (depth == 0 and exact) else self._tile_filter(query, rect)
 
-            def request(rect, depth, start, count):
-                return self.client.page(flt(rect, depth), start, count, self.attributes)
+            def guarded(call, rect, depth):
+                try:
+                    return call(flt(rect, depth))
+                except Exception:
+                    if depth == 0 and exact:
+                        exact_failed["v"] = True
+                    raise
 
-            def hits(rect, depth):
+            def request(rect, depth, start, count):
+                return guarded(lambda f: self.client.page(f, start, count, self.attributes), rect, depth)
+
+            def hits(rect, depth):    # błąd hits TileFetcher pomija (dzieli po pełnych stronach)
                 return self.client.hits(flt(rect, depth))
 
             def sink(features):
@@ -222,8 +235,8 @@ class WfsDownloadTask(QgsTask):
             # zapytania kodem 4xx, np. 400/414) → prostokąt + przycięcie u nas
             rejected = not isinstance(exc, requests.HTTPError) or (
                 exc.response is not None and 400 <= exc.response.status_code < 500)
-            if not rejected or "Intersects" not in query.filter_xml or query.rect is None \
-                    or query.clip_geom is None:
+            if not rejected or not exact_failed["v"] or "Intersects" not in query.filter_xml \
+                    or query.rect is None or query.clip_geom is None:
                 raise
             log.warning(f"[Pobieranie] {self.source.label}: filtr wielokąta odrzucony ({exc}) – "
                         f"pobieram prostokąt otaczający i przycinam lokalnie")
@@ -424,10 +437,14 @@ class SkorowidzSearchTask(QgsTask):
         self.done.emit(self.features if ok else [], self.errors)
 
 
+REGIONS_CANCELED = "canceled"     # RegionsTask.done: errors == [REGIONS_CANCELED] – przerwane
+
+
 class RegionsTask(QgsTask):
     """
     Aktualna lista obrębów z ULDK dla jednostek ewidencyjnych gminy.
-    `done(key, obreby: list[(kod, nazwa)], errors: list[str])` w głównym wątku.
+    `done(key, obreby: list[(kod, nazwa)], errors: list[str])` w głównym wątku, zawsze –
+    po anulowaniu z pustą listą i errors == [REGIONS_CANCELED].
     """
     done = pyqtSignal(str, list, list)
 
@@ -451,6 +468,9 @@ class RegionsTask(QgsTask):
         return True
 
     def finished(self, result: bool) -> None:
+        # zawsze z odpowiedzią – także po anulowaniu, inaczej panel czekałby na nią bez końca
         _close(self.session)
         if result:
             self.done.emit(self.key, sorted(set(self.obreby)), self.errors)
+        else:
+            self.done.emit(self.key, [], [REGIONS_CANCELED])
