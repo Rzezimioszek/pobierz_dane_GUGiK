@@ -34,6 +34,10 @@ ROLE = Qt.ItemDataRole.UserRole
 _KIND_NAMES = {
     "dzialki": mark("Działki"), "budynki": mark("Budynki"), "lokale": mark("Lokale"),
 }
+_LAYER_NAMES = {
+    "Strefy_wylaczone_turbin": mark("Strefy wyłączone wokół turbin"),
+    "Turbiny_wiatrowe": mark("Turbiny wiatrowe"),
+}
 _PRG_GROUPS = [
     ("A", mark("Granice administracyjne i ewidencyjne")), ("R", mark("Rejony i obwody statystyczne")),
     ("S", mark("Sądy")), ("P", mark("Prokuratury")), ("K", mark("Policja, straże, obrona cywilna")),
@@ -201,7 +205,7 @@ class Selection:
             return tr("usługi powiatowe: ") + ", ".join(
                 tr(AVAILABLE_LAYERS_BY_KEY[k]["label"]) for k in self.eziudp)
         if self.skorowidz is not None:
-            return f"skorowidz: {self.skorowidz.label}"
+            return tr("skorowidz: ") + tr(self.skorowidz.label)
         return ", ".join(SourcePicker.display_name(s) for s in self.sources)
 
 
@@ -257,6 +261,12 @@ class SourcePicker(QWidget):
         kind = source.label.split(" ")[0]
         if source.group in ("EGIB", "RCN"):
             return f"{tr(_KIND_NAMES.get(kind, kind))} ({'EGiB' if source.group == 'EGIB' else 'RCN'})"
+        if kind in _LAYER_NAMES:
+            return tr(_LAYER_NAMES[kind])
+        if kind.startswith("Nowe_budynki_"):
+            return tr("Nowe budynki") + " " + kind.rsplit("_", 1)[1]
+        if kind.startswith("Arkusze_"):
+            return tr("Arkusze") + " " + kind.split("_", 1)[1].replace("_", " ")
         return kind.replace("_", " ")
 
     def _group(self, title: str, parent=None) -> QTreeWidgetItem:
@@ -310,10 +320,27 @@ class SourcePicker(QWidget):
             for s in by_group.get(f"PRG_{letter}", []):
                 self._leaf(sub, self.display_name(s), ("wfs", s.label))
 
+        g = self._group(tr("BDOT10k – nowe budynki, turbiny wiatrowe"))
+        for s in by_group["BDOT10K"]:
+            self._leaf(g, self.display_name(s), ("wfs", s.label))
+
+        g = self._group(tr("Siatki podziału arkuszowego"))
+        for s in by_group["SIATKI"]:
+            self._leaf(g, self.display_name(s), ("wfs", s.label))
+
         g = self._group(tr("Skorowidze: ortofotomapy, NMT, LIDAR"))
         for svc in SKOROWIDZ_SERVICES:
-            self._leaf(g, svc.label, ("skorowidz", svc.label),
-                       tr("Wyszukuje arkusze w zakresie; wybierasz je na mapie albo w tabeli i pobierasz"))
+            if not svc.package:
+                self._leaf(g, tr(svc.label), ("skorowidz", svc.label), tr(svc.description) if svc.description else
+                           tr("Wyszukuje arkusze w zakresie; wybierasz je na mapie albo w tabeli i pobierasz"))
+
+        g = self._group(tr("Paczki danych: BDOT10k, BDOO, modele 3D"))
+        g.setToolTip(0, tr("Gotowe paczki dla powiatu lub województwa z opendata.geoportal.gov.pl"))
+        for svc in SKOROWIDZ_SERVICES:
+            if svc.package:
+                self._leaf(g, tr(svc.label), ("skorowidz", svc.label),
+                           tr("Wyszukuje powiaty/województwa w zakresie; pobrana paczka jest zamieniana "
+                              "na GeoPackage (obok pliku ZIP) i wczytywana na mapę"))
 
         g = self._group(tr("Usługi powiatowe (EZiUDP)"))
         g.setToolTip(0, tr("Dane wprost z usług WFS powiatów zgłoszonych do EZiUDP: osnowa, EGiB "
@@ -364,10 +391,9 @@ class SourcePicker(QWidget):
     def _refresh(self) -> None:
         sel = self.selection(with_years=False)
         svc = sel.skorowidz
-        has_years = svc is not None and svc.year_range is not None
+        has_years = svc is not None and bool(svc.year_list())
         if has_years and self.year_from.property("svc") != svc.label:
-            newest, oldest = svc.year_range
-            years = [str(y) for y in range(newest, oldest - 1, -1)]
+            years = svc.year_list()
             for combo in (self.year_from, self.year_to):
                 combo.blockSignals(True)
                 combo.clear()
@@ -394,9 +420,9 @@ class SourcePicker(QWidget):
                 sel.skorowidz = SKOROWIDZ_BY_LABEL.get(key)
             else:
                 sel.eziudp.append(key)
-        if with_years and sel.skorowidz is not None and sel.skorowidz.year_range is not None:
+        if with_years and sel.skorowidz is not None and sel.skorowidz.year_list():
             a, b = int(self.year_from.currentText()), int(self.year_to.currentText())
-            sel.years = [str(y) for y in range(max(a, b), min(a, b) - 1, -1)]
+            sel.years = [y for y in sel.skorowidz.year_list() if min(a, b) <= int(y) <= max(a, b)]
         return sel
 
     @staticmethod

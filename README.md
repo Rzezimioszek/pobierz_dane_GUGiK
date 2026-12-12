@@ -1,6 +1,6 @@
 # ![ikona](icon.png) Pobierz dane GUGiK
 
-Wtyczka QGIS do pobierania danych z usług Głównego Urzędu Geodezji i Kartografii: działek i budynków z EGiB, cen transakcyjnych z RCN, granic i adresów z PRG, nazw geograficznych z PRNG, plików ortofotomapy, LIDAR i NMT ze skorowidzów oraz danych z powiatowych usług WFS zgłoszonych do EZiUDP.
+Wtyczka QGIS do pobierania danych z usług Głównego Urzędu Geodezji i Kartografii: działek i budynków z EGiB, cen transakcyjnych z RCN, granic i adresów z PRG, nazw geograficznych z PRNG, nowych budynków i turbin wiatrowych z BDOT10k, siatek arkuszowych, plików ortofotomapy, LIDAR i NMT ze skorowidzów, paczek BDOT10k, BDOO i modeli 3D budynków i drzew oraz danych z powiatowych usług WFS zgłoszonych do EZiUDP.
 
 Wtyczka prowadzi przez trzy kroki – **co pobrać → skąd → jak zapisać** – i pobiera dane w tle, więc QGIS nie zamarza nawet przy dużych zakresach.
 
@@ -32,7 +32,10 @@ Zaznacz warstwy na liście albo wpisz fragment nazwy w polu wyszukiwania.
 | RCN | działki, budynki i lokale z cenami transakcyjnymi |
 | PRG | punkty adresowe, ulice, place, granice jednostek administracyjnych i ewidencyjnych, granice morskie |
 | PRNG | urzędowe i pozostałe nazwy miejscowości oraz obiektów fizjograficznych |
-| Skorowidze | ortofotomapa, prawdziwa ortofotomapa, LIDAR, NMT i NMPT (KRON86 i EVRF2007) |
+| BDOT10k | nowe budynki (2018–2025), turbiny wiatrowe i strefy wyłączone wokół nich |
+| Siatki podziału arkuszowego | arkusze map 1:10 000–1:100 000 w układach 1942, 1965, 1992, GUGiK-80 i WGS-84 |
+| Skorowidze | ortofotomapa, prawdziwa ortofotomapa, LIDAR, NMT i NMPT (KRON86 i EVRF2007), obrazy intensywności, modele siatkowe 3D (mesh) |
+| Paczki danych | BDOT10k (powiat), BDOO (województwo), modele 3D budynków LoD1 i LoD2, modele 3D drzew – gotowe paczki z opendata.geoportal.gov.pl |
 | Usługi powiatowe (EZiUDP) | osnowa (BDSOG), EGiB z punktami granicznymi, użytkami i konturami, RCN, BDOT500 – prosto z usług WFS powiatów |
 
 ### 2. Skąd
@@ -78,6 +81,21 @@ Po wyszukaniu arkuszy w zakresie wszystkie zasięgi pojawiają się na mapie jak
 - przyciskiem **Najnowsze**, który dla każdego godła zostawia najnowszy rocznik.
 
 Pod tabelą widać łączny rozmiar wybranych plików. Pliki już obecne w folderze docelowym są pomijane i tylko wczytywane na mapę.
+
+## Paczki danych: BDOT10k, BDOO, modele 3D
+
+Grupa *Paczki danych* działa jak skorowidz: po wybraniu zakresu na mapie pojawiają się powiaty (dla BDOO województwa), które mają z nim część wspólną – dla jednostki z kroku 2 decyduje jej kod TERYT. Zaznaczone paczki są pobierane do wskazanego folderu, zamieniane w tle na **GeoPackage** obok pliku ZIP i wczytywane do podgrupy paczki w grupie *GUGiK*:
+
+| Paczka | Na mapie |
+|---|---|
+| BDOT10k, BDOO | osobna warstwa dla każdej klasy obiektów (np. `OT_BUBD_A`) |
+| Modele 3D budynków (LoD1, LoD2) i drzew | jedna warstwa 3D (MultiPolygonZ) z wysokościami – do widoku 3D QGIS |
+
+Modele 3D GUGiK mają współrzędne zapisane w kolejności wschód–północ, choć nagłówek pliku deklaruje EPSG:2180, a LoD2 – układ złożony z wysokościami nieznany dla QGIS. Wtyczka poprawia oba problemy przy konwersji, więc warstwy trafiają na właściwe miejsce w EPSG:2180. Ponowny wybór tej samej paczki wczytuje gotowy GeoPackage bez pobierania i konwersji.
+
+Uwaga na rozmiar: paczka drzew 3D dla jednego powiatu miejskiego to około 2 GB, a jej konwersja trwa kilkanaście minut. Modele siatkowe 3D (OBJ z teksturami) są tylko zapisywane w folderze – QGIS nie wczytuje plików OBJ jako warstw.
+
+Wyszukiwanie paczek korzysta z usług **OGC API – Features** GUGiK (`ogcapi.geoportal.gov.pl`).
 
 ## Powiatowe usługi WFS (EZiUDP)
 
@@ -132,7 +150,7 @@ Błędy i propozycje: [zgłoszenia na GitHubie](https://github.com/GlownyUrzadGe
 
 ## Historia zmian
 
-Najnowsza wersja: **1.9.22**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
+Najnowsza wersja: **1.9.23**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
 
 ### Co nowego od 1.3.0
 
@@ -153,6 +171,20 @@ Wersje 1.9.x to praktycznie nowa wtyczka – ta sama nazwa i ustawienia, nowy pa
 ### 1.9 — nowa wtyczka, droga do 2.0
 
 <details open>
+<summary><b>1.9.23</b> – BDOT10k, siatki arkuszowe, paczki danych i modele 3D</summary>
+
+- **Nowe warstwy WFS:** nowe budynki w BDOT10k (osobno lata 2018–2025), turbiny wiatrowe i strefy wyłączone wokół nich, siatki podziału arkuszowego (9 siatek, 1:10 000–1:100 000)
+- **Nowe skorowidze:** obrazy intensywności (GeoTIFF) i modele siatkowe 3D (ZIP z OBJ – tylko zapis)
+- **Nowa grupa „Paczki danych”** (OGC API – Features): BDOT10k dla powiatu, BDOO dla województwa (2015, 2021–2025), modele 3D budynków LoD1 (2019–2024) i LoD2 (2017), modele 3D drzew (2023). Powiaty i województwa wybiera się na mapie jak arkusze skorowidza; paczka jest zamieniana na GeoPackage i wczytywana – BDOT10k i BDOO z warstwą na klasę obiektów, modele 3D jako jedna warstwa MultiPolygonZ z poprawioną kolejnością osi (LoD1) i układem (LoD2)
+- Pliki paczek mają nazwy z adresu (np. `InneDane_Budynki3D_LOD1_2024_12_1206.zip`) – roczniki i usługi się nie nadpisują
+- **Poprawka:** chwilowy błąd jednego kafla przy pobieraniu wielokątem nie uruchamia już pobierania całego zakresu od nowa (powtórzone obiekty w warstwie); nieudany kafel trafia do „Ponów”
+- **Poprawka:** „Pobierz mimo to” przy dużym pobraniu ponawia też zapytania, które wcześniej się nie udały
+- **Poprawka:** przerwane sprawdzanie obrębów gminy w ULDK kończy się komunikatem (lista ze słownika), a ta sama gmina nie jest sprawdzana dwa razy naraz
+- Nazwy skorowidzów i nowych warstw przetłumaczone na angielski
+
+</details>
+
+<details>
 <summary><b>1.9.22</b> – Działka kliknięciem na mapie i po adresie, bufor wokół linii i punktów</summary>
 
 - **Nowa ikona na pasku narzędzi** „Pobierz działkę wskazaną na mapie” – działa bez otwierania panelu: klik na mapie → identyfikator działki z ULDK (`GetParcelByXY`) → dane z pełnymi atrybutami z usługi zbiorczej EGiB. Narzędzie zostaje aktywne, kolejne działki dopisują się do tej samej warstwy bez powtórzeń, pobrana działka miga na mapie

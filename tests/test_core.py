@@ -25,7 +25,7 @@ def test_every_source_is_in_the_picker():
     picker = widgets.SourcePicker()
     keys = {it.data(0, Qt.ItemDataRole.UserRole)[1] for it in picker._items}
     assert {s.label for s in catalog.SOURCES} <= keys
-    assert len(catalog.SOURCES) == 64
+    assert len(catalog.SOURCES) == 83
 
 
 def test_styles_exist():

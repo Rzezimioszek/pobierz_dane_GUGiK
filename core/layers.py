@@ -661,10 +661,12 @@ def _style_for_file(name: str) -> str:
     return base.split(".")[0].lower()
 
 
-def add_package(path: str, load_style: bool = True, output: Optional["Output"] = None) -> list:
+def add_package(path: str, load_style: bool = True, output: Optional["Output"] = None,
+                group: str = "") -> list:
     """
     Dodaje do projektu pobraną paczkę: .parquet albo .gpkg.zip (rozpakowuje,
     wczytuje wszystkie warstwy). Zwraca listę dodanych warstw.
+    `group` – podgrupa w „GUGiK” (np. paczka BDOT10k z kilkudziesięcioma warstwami).
     """
     added = []
     if path.lower().endswith(".zip"):
@@ -699,6 +701,7 @@ def add_package(path: str, load_style: bool = True, output: Optional["Output"] =
         sources = [(path, os.path.basename(path))]
 
     prefix = output.prefix if output is not None else ""
+    subgroup = "_".join(p for p in (prefix, group) if p)
     for uri, name in sources:
         shown = output.layer_name(name) if output is not None else name
         vl = QgsVectorLayer(uri, shown, "ogr")
@@ -707,7 +710,7 @@ def add_package(path: str, load_style: bool = True, output: Optional["Output"] =
             continue
         if load_style:
             apply_style(vl, _style_for_file(name))
-        add_to_project(vl, subgroup=prefix)
+        add_to_project(vl, subgroup=subgroup)
         added.append(vl)
         log.success(f"[Paczka] Dodano warstwę: {name}")
     return added

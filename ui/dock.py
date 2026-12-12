@@ -47,6 +47,17 @@ def load_style_sheet() -> str:
 
 
 POINT_CLOUD_EXT = (".copc.laz", ".laz", ".las", ".copc")
+# ZIP bez konwersji (np. modele siatkowe OBJ) – tylko zapis w folderze; paczki GML zob. _open_package
+SAVE_ONLY_EXT = (".zip",)
+
+
+def loads_as_layer(path: str) -> bool:
+    return not path.lower().endswith(SAVE_ONLY_EXT)
+
+
+def package_gpkg(zip_path: str) -> str:
+    """GeoPackage z warstwami paczki, zapisywany obok archiwum."""
+    return os.path.splitext(zip_path)[0] + ".gpkg"
 
 
 class PD_GUGiKDock(QDockWidget):
@@ -475,7 +486,7 @@ class PD_GUGiKDock(QDockWidget):
                     self.notify(tr("Nie udało się pobrać granicy jednostki z PRG."), Qgis.MessageLevel.Warning)
                 return
             if sel.skorowidz is not None:
-                self._search_skorowidz(sel, geom)
+                self._search_skorowidz(sel, geom, teryt)
             for s in wfs:
                 row = rows[s.label]
                 if not row.running or row.canceled:   # anulowane przed pobraniem granicy
@@ -748,30 +759,27 @@ class PD_GUGiKDock(QDockWidget):
 
     # ================================================================== skorowidze
 
-    def _search_skorowidz(self, sel, geom) -> None:
+    def _search_skorowidz(self, sel, geom, code: str = "") -> None:
         svc = sel.skorowidz
-        names = ([f"{svc.layer_name}{y}{svc.layer_suffix}" for y in sel.years]
-                 if svc.year_range is not None else [svc.layer_name])
-        task = tasks.SkorowidzSearchTask(svc.url, names, geom)
-        row = self.tasks.add(tr("Skorowidz: ") + svc.label, task)
-
-        year_of = dict(zip(names, sel.years)) if svc.year_range is not None else {}
+        requests = svc.requests(sel.years)
+        task = tasks.SkorowidzSearchTask(svc, requests, geom, code)
+        row = self.tasks.add(tr("Skorowidz: ") + tr(svc.label), task)
 
         def done(features, errors):
-            failed = [year_of[n] for n, _ in errors if n in year_of]
+            failed = [key for key, _ in errors if key in sel.years]
             note = (tr("; niedostępne roczniki: ") + ", ".join(failed)
                     + tr(" (mogą nie być jeszcze opublikowane)")) if failed else ""
             if not features:
                 msg = tr("Brak arkuszy w tym zakresie.")
-                if errors and len(errors) == len(names):
+                if errors and len(errors) == len(requests):
                     msg = (tr("Brak rocznika w usłudze: ") + ", ".join(failed)
                            + tr(" (może nie być jeszcze opublikowany).")) if failed \
                         else tr("Błąd: ") + errors[0][1][:200]
                     note = ""
-                row.finish(msg + note, ok=not errors or len(errors) < len(names))
+                row.finish(msg + note, ok=not errors or len(errors) < len(requests))
                 return
             row.finish(tr("Znaleziono arkuszy: ") + str(len(features)) + note)
-            self._show_sheets(features, svc.label)
+            self._show_sheets(features, tr(svc.label))
         self._run(task, done)
 
     def _show_sheets(self, features, title) -> SheetsDialog:
@@ -809,17 +817,60 @@ class PD_GUGiKDock(QDockWidget):
         queue, present = [], []
         for s in sheets:
             path = os.path.join(folder, s.file_name)
-            if skip_existing and already_downloaded(path, s.size_mb):
-                present.append(path)
+            mode = str(s.attrs.get("konwersja") or "") if s.attrs else ""
+            if mode and os.path.exists(package_gpkg(path)):
+                present.append((path, mode))           # paczka już przygotowana – tylko wczytanie
+            elif skip_existing and already_downloaded(path, s.size_mb):
+                present.append((path, mode))
             else:
-                queue.append((s.url, path, s.size_mb))
-        for path in present:
-            self._load_file_as_layer(path, os.path.basename(path))
+                queue.append((s.url, path, s.size_mb, mode))
+        for path, mode in present:
+            if mode:
+                self._open_package(path, mode)
+            elif loads_as_layer(path):
+                self._load_file_as_layer(path, os.path.basename(path))
         if present:
+            loaded = any(mode or loads_as_layer(p) for p, mode in present)
             self.notify(tr("Pominięto plików już obecnych w folderze: ") + str(len(present))
-                        + tr(" (wczytano je na mapę)."))
+                        + (tr(" (wczytano je na mapę).") if loaded else "."))
         self._raster_queue.extend(queue)
         self._next_raster()
+
+    def _open_package(self, zip_path: str, mode: str) -> None:
+        """Paczka GML → GeoPackage obok archiwum (raz, w tle) → warstwy w podgrupie paczki."""
+        gpkg = package_gpkg(zip_path)
+        out = self.output.output()
+        group = os.path.splitext(os.path.basename(zip_path))[0].removeprefix("InneDane_")
+
+        def load(path, row=None):
+            try:
+                added = layers.add_package(path, out.load_style, out, group=group)
+            except Exception as exc:
+                added, err = [], str(exc)
+            else:
+                err = "" if added else tr("brak warstw do wczytania")
+            if mode == "3d" and len(added) == 1:      # jedna warstwa – nazwa paczki, nie pliku .gpkg
+                added[0].setName(out.layer_name(group))
+            if row is not None:
+                row.finish(tr("Wczytano warstw: ") + str(len(added)) if added
+                           else tr("Nie wczytano: ") + err, ok=bool(added))
+            elif not added:
+                self.notify(tr("Nie wczytano paczki ") + os.path.basename(zip_path) + ": " + err,
+                            Qgis.MessageLevel.Warning)
+
+        if os.path.exists(gpkg):
+            load(gpkg)
+            return
+        task = tasks.PackageConvertTask(zip_path, gpkg, mode, layer=group)
+        row = self.tasks.add(tr("Warstwy z paczki ") + os.path.basename(zip_path), task)
+
+        def done(path):
+            if path:
+                load(path, row)
+            else:
+                row.finish(tr("Nie przygotowano warstw: ") + net.friendly(task.error)
+                           if task.error else tr("Przerwano."), ok=False)
+        self._run(task, done)
 
     def _files_running(self) -> int:
         return sum(1 for t in self.running_tasks if isinstance(t, tasks.FileDownloadTask))
@@ -830,7 +881,7 @@ class PD_GUGiKDock(QDockWidget):
             self._start_raster()
 
     def _start_raster(self) -> None:
-        url, path, size_mb = self._raster_queue.pop(0)
+        url, path, size_mb, mode = self._raster_queue.pop(0)
         task = tasks.FileDownloadTask(url, path, os.path.basename(path))
         size = format_size(size_mb)
         left = len(self._raster_queue)
@@ -838,7 +889,14 @@ class PD_GUGiKDock(QDockWidget):
                              + (tr(" · w kolejce: ") + str(left) if left else ""), task)
 
         def done(saved):
-            if saved:
+            if saved and mode:
+                self._batch["files"] += 1
+                row.finish(tr("Zapisano: ") + saved)
+                self._open_package(saved, mode)
+            elif saved and not loads_as_layer(saved):
+                self._batch["files"] += 1
+                row.finish(tr("Zapisano: ") + saved)
+            elif saved:
                 self._load_file_as_layer(saved, os.path.basename(saved))
                 self._batch["files"] += 1
                 row.finish(tr("Zapisano i wczytano."))

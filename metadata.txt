@@ -7,8 +7,8 @@ name=Pobierz dane GUGiK
 qgisMinimumVersion=3.30
 qgisMaximumVersion=4.99
 supportsQt6=True
-description=Pobieranie danych z usług GUGiK: EGiB, RCN, PRG, PRNG, pliki ze skorowidzów (ortofotomapa, LIDAR, NMT/NMPT) i powiatowe WFS z EZiUDP. Download data from Polish GUGiK services (cadastre, real estate prices, boundaries, place names, sheet indexes).
-version=1.9.22
+description=Pobieranie danych z usług GUGiK: EGiB, RCN, PRG, PRNG, BDOT10k, siatki arkuszowe, pliki ze skorowidzów (ortofotomapa, LIDAR, NMT/NMPT, obrazy intensywności, mesh 3D), paczki BDOT10k, BDOO i modeli 3D budynków i drzew oraz powiatowe WFS z EZiUDP. Download data from Polish GUGiK services (cadastre, real estate prices, boundaries, place names, topographic data, 3D building models, sheet indexes).
+version=1.9.23
 author=Główny Urząd Geodezji i Kartografii (GUGiK) - Łukasz Świątek
 email=uslugi.iip@gugik.gov.pl
 
@@ -37,6 +37,12 @@ repository=https://github.com/GlownyUrzadGeodezjiIKartografii/pobierz_dane_GUGiK
 hasProcessingProvider=yes
 # Uncomment the following line and add your changelog:
 changelog=
+	1.9.23:
+	- nowe warstwy: nowe budynki w BDOT10k (2018–2025), turbiny wiatrowe i strefy wyłączone wokół nich, siatki podziału arkuszowego (1:10 000–1:100 000)
+	- nowe skorowidze: obrazy intensywności i modele siatkowe 3D (mesh)
+	- nowa grupa „Paczki danych”: BDOT10k (powiat), BDOO (województwo), modele 3D budynków LoD1 i LoD2 oraz drzew – wybór powiatów/województw na mapie, a po pobraniu paczka zamieniana na GeoPackage i wczytywana (modele 3D jako jedna warstwa 3D z poprawionymi osiami i układem)
+	- błąd jednego kafla nie powoduje już pobierania całego zakresu od nowa (bez powtórzonych obiektów)
+	- „Pobierz mimo to” ponawia też wcześniejsze nieudane zapytania; przerwane sprawdzanie obrębów w ULDK kończy się komunikatem
 	1.9.22:
 	- nowa ikona na pasku narzędzi „Pobierz działkę wskazaną na mapie”: klik na mapie, bez otwierania panelu – identyfikator z ULDK, pełne dane z usługi zbiorczej EGiB
 	- działka po adresie (zakładka Działka): adres z usługi geokodowania GUGiK, identyfikator z ULDK, dane z usługi zbiorczej
@@ -63,7 +69,7 @@ changelog=
 	Pełna historia zmian: https://github.com/GlownyUrzadGeodezjiIKartografii/pobierz_dane_GUGiK#historia-zmian
 
 # Tags are comma separated with spaces allowed
-tags=python,egib,gugik,wfs,pobieranie,pobieracz,uldk,powiat,download,kataster
+tags=python,egib,gugik,wfs,pobieranie,pobieracz,uldk,powiat,download,kataster,bdot10k,3d,ogc api
 
 homepage=https://www.gov.pl/web/gugik
 category=Plugins
