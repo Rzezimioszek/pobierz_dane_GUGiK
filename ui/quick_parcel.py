@@ -139,7 +139,11 @@ class QuickParcel:
                 return
             if result.features:
                 batch(tasks.Batch(result.features, result.prepared))
-            written = writer.finish()
+            try:
+                written = writer.finish()
+            except IOError as exc:           # nieudany zapis pliku
+                self.notify(tr("Nie udało się zapisać działki: ") + str(exc), Qgis.MessageLevel.Critical)
+                return
             if result.errors and not result.count:
                 self.notify(tr("Błąd usługi zbiorczej EGiB: ") + result.errors[0][1][:200],
                             Qgis.MessageLevel.Critical)

@@ -162,7 +162,7 @@ def test_extent_to_gpkg(dock, tmp_path):
     from qgis.core import QgsCoordinateReferenceSystem, QgsRectangle
     dock.sources.select_labels(["dzialki (EGIB)"])
     dock.scope.tabs.setCurrentIndex(ScopeTab.MAP)
-    dock.output.rb_gpkg.setChecked(True)
+    dock.output.rb_file.setChecked(True)
     dock.output.fw_gpkg.setFilePath(str(tmp_path / "w.gpkg"))
     dock.canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:2180"))
     dock.canvas.setExtent(QgsRectangle(284000, 366000, 284500, 366500))
@@ -327,7 +327,7 @@ def test_gpkg_without_path_blocks_download(dock):
     dock.scope.tabs.setCurrentIndex(ScopeTab.IDS)
     dock.scope.txt_ids.setPlainText("146501_1.0001.1")
     dock.output.fw_gpkg.setFilePath("")
-    dock.output.rb_gpkg.setChecked(True)
+    dock.output.rb_file.setChecked(True)
     assert not dock.btn_download.isEnabled() and dock.output_box.property("state") == "todo"
     dock.output.rb_memory.setChecked(True)
     assert dock.btn_download.isEnabled()

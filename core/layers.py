@@ -3,7 +3,8 @@
 Zapis pobranych obiektów do warstw projektu.
 
 Obiekty mają postać {'geom': WKT albo QgsGeometry, 'attrs': {nazwa: wartość}} (patrz core.gml).
-Wyniki trafiają do warstw tymczasowych albo do jednego pliku GeoPackage (Output).
+Wyniki trafiają do warstw tymczasowych, do jednego pliku GeoPackage albo do osobnych plików
+w folderze (FlatGeobuf, GeoParquet, Shapefile, GeoJSON – core.files); patrz Output.
 Wszystko tutaj działa w głównym wątku: tworzy i dodaje warstwy do projektu.
 """
 import os
@@ -19,7 +20,7 @@ from qgis.core import (
 )
 from qgis.PyQt.QtCore import QDateTime
 
-from . import log
+from . import files as filesmod, log
 from .catalog import Source
 from .i18n import tr
 from ..qt_compat import (
@@ -119,11 +120,15 @@ def split_lines_polygons(features: list) -> dict:
 
 
 class Output:
-    """Dokąd zapisywać wyniki: warstwy tymczasowe albo jeden plik GeoPackage."""
+    """
+    Dokąd zapisywać wyniki: warstwy tymczasowe, jeden plik GeoPackage (gpkg_path)
+    albo osobny plik na warstwę w folderze (files: core.files.Folder).
+    """
 
     def __init__(self, gpkg_path: Optional[str] = None, load_style: bool = True,
-                 separate: bool = False, prefix: str = ""):
+                 separate: bool = False, prefix: str = "", files: Optional[filesmod.Folder] = None):
         self.gpkg_path = gpkg_path or None
+        self.files = files if not self.gpkg_path else None
         self.load_style = load_style
         # True: każde pobranie do nowej warstwy (Dzialki_1465_1, _2…) zamiast dopisywania
         self.separate = separate
@@ -138,10 +143,16 @@ class Output:
         s = QgsSettings()
         separate = s.value(f"{SETTINGS_PREFIX}/separate_layers", False, type=bool)
         prefix = s.value(f"{SETTINGS_PREFIX}/layer_prefix", "", type=str)
-        gpkg = None
-        if s.value(f"{SETTINGS_PREFIX}/output_mode", "memory", type=str) == "gpkg":
+        gpkg = files = None
+        mode = s.value(f"{SETTINGS_PREFIX}/output_mode", "memory", type=str)
+        if mode == "gpkg":
             gpkg = s.value(f"{SETTINGS_PREFIX}/gpkg_path", "", type=str)
-        return cls(gpkg, load_style, separate, prefix)
+        elif mode != "memory":
+            fmt = filesmod.by_key(mode)       # None: format niedostępny w tej wersji QGIS
+            folder = s.value(f"{SETTINGS_PREFIX}/output_dir", "", type=str)
+            if fmt is not None and folder:
+                files = filesmod.Folder(folder, fmt)
+        return cls(gpkg, load_style, separate, prefix, files)
 
 
 SETTINGS_PREFIX = "pobierz_dane_GUGiK"
@@ -227,6 +238,8 @@ def _find_layer(project: QgsProject, name: str, gpkg_path: Optional[str]):
     for vl in project.mapLayersByName(name):
         if not isinstance(vl, QgsVectorLayer):
             continue
+        if filesmod.is_working(vl):       # w trakcie pobierania do pliku – nie jest warstwą tymczasową
+            continue
         is_memory = vl.providerType() == "memory"
         if gpkg_path is None and is_memory:
             return vl
@@ -300,8 +313,8 @@ def _safe(text: str) -> str:
 
 
 def unique_name(base: str, tag: str = "", project: QgsProject = None,
-                gpkg_path: Optional[str] = None) -> str:
-    """Pierwsza wolna nazwa `base_tag_N` (N od 1) w projekcie i w pliku GPKG."""
+                gpkg_path: Optional[str] = None, files: Optional[filesmod.Folder] = None) -> str:
+    """Pierwsza wolna nazwa `base_tag_N` (N od 1) w projekcie i w pliku GPKG albo folderze."""
     project = project or QgsProject.instance()
     stem = f"{base}_{_safe(tag)}" if _safe(tag) else base
     taken = {lyr.name() for lyr in project.mapLayers().values()}
@@ -310,6 +323,8 @@ def unique_name(base: str, tag: str = "", project: QgsProject = None,
         if probe.isValid():
             taken |= {sub.split("!!::!!")[1] for sub in probe.dataProvider().subLayers()
                       if len(sub.split("!!::!!")) >= 2}
+    if files is not None:
+        taken |= files.names()
     n = 1
     while f"{stem}_{n}" in taken:
         n += 1
@@ -449,10 +464,12 @@ def write(features: list, layer_name: str, geom_type: str,
           numeric: Optional[dict] = None, fields: Optional[QgsFields] = None,
           gpkg_path: Optional[str] = None, info: Optional[dict] = None,
           group: str = "", prepared: Optional[Prepared] = None,
-          seen: Optional[set] = None, added: Optional[dict] = None) -> Optional[QgsVectorLayer]:
+          seen: Optional[set] = None, added: Optional[dict] = None,
+          files: Optional[filesmod.Folder] = None) -> Optional[QgsVectorLayer]:
     """
     Dopisuje obiekty do warstwy `layer_name` (tworzy ją, gdy jej nie ma):
-    tymczasowej albo w pliku `gpkg_path`.
+    tymczasowej, w pliku `gpkg_path` albo w osobnym pliku w folderze `files` – wtedy
+    warstwa jest robocza (w pamięci) do wywołania core.files.save.
 
     features  – [{'geom': WKT albo QgsGeometry, 'attrs': {nazwa: wartość}}]
     fields    – gotowy schemat (np. z dostawcy WFS); domyślnie z atrybutów, jako tekst
@@ -474,9 +491,18 @@ def write(features: list, layer_name: str, geom_type: str,
         return None
     project = project or QgsProject.instance()
 
-    vl = _find_layer(project, layer_name, gpkg_path)
     scan = seen is None
     seen = set() if seen is None else seen
+    if files is not None:
+        schema = (fields if fields is not None else prepared.fields if prepared is not None
+                  else _schema(features, numeric))
+        vl, new = filesmod.open_for_append(project, files, layer_name, geom_type, schema)
+        if new:
+            if load_style:
+                apply_style(vl, style)
+            add_to_project(vl, project, group)
+    else:
+        vl, new = _find_layer(project, layer_name, gpkg_path), False
     if vl is not None:
         if scan and unique_field and vl.fields().indexOf(unique_field) != -1:
             seen.update(f.attribute(unique_field) for f in vl.getFeatures())
@@ -517,6 +543,7 @@ def write(features: list, layer_name: str, geom_type: str,
         ok, _ = vl.dataProvider().addFeatures(out)
         if not ok:
             log.warning(f"[Warstwa] {layer_name}: część obiektów odrzucona przez warstwę")
+        filesmod.touch(vl)
         vl.updateExtents()
         vl.triggerRepaint()
     if added is None:
@@ -535,11 +562,12 @@ def write_source(features: list, source: Source, output: Optional[Output] = None
     output = output or Output()
     info = {"url": source.url, "typename": source.typename, "scope": scope}
     common = dict(load_style=output.load_style, numeric=source.numeric_fields,
-                  gpkg_path=output.gpkg_path, info=info, group=output.prefix)
+                  gpkg_path=output.gpkg_path, files=output.files, info=info, group=output.prefix)
 
     def name(base):
         base = output.layer_name(base)
-        return unique_name(base, tag, gpkg_path=output.gpkg_path) if output.separate else base
+        return (unique_name(base, tag, gpkg_path=output.gpkg_path, files=output.files)
+                if output.separate else base)
 
     if source.split_lines_polygons:
         parts = split_lines_polygons(features)
@@ -549,10 +577,13 @@ def write_source(features: list, source: Source, output: Optional[Output] = None
             write(parts["polygon"], name(f"{source.layer_name}_poligony"), "MultiPolygon",
                   source.unique_field, "a08_ulice_poligony", **common),
         ]
-        return [lyr for lyr in layers if lyr is not None]
-    layer = write(features, name(source.layer_name), source.geom_type,
-                  source.unique_field, source.style, prepared=prepared, **common)
-    return [layer] if layer is not None else []
+    else:
+        layers = [write(features, name(source.layer_name), source.geom_type,
+                        source.unique_field, source.style, prepared=prepared, **common)]
+    layers = [lyr for lyr in layers if lyr is not None]
+    for lyr in layers:
+        filesmod.save(lyr)
+    return layers
 
 
 class StreamWriter:
@@ -560,7 +591,7 @@ class StreamWriter:
     Kolejne porcje jednego pobrania do tych samych warstw – obiekty pojawiają się
     na mapie w trakcie pobierania. Nazwy warstw (także „osobna warstwa” i prefiks)
     ustala pierwsza porcja; ponowienie nieudanych zapytań dopisuje się do nich.
-    Wpis w metadanych: raz na pobranie (finish).
+    Wpis w metadanych i zapis do osobnych plików (core.files): raz na pobranie (finish).
     """
 
     def __init__(self, source: Source, output: Optional[Output] = None, scope: str = "", tag: str = ""):
@@ -578,7 +609,7 @@ class StreamWriter:
         if base not in self.names:
             name = self.output.layer_name(base)
             if self.output.separate:
-                name = unique_name(name, self.tag, gpkg_path=self.output.gpkg_path)
+                name = unique_name(name, self.tag, gpkg_path=self.output.gpkg_path, files=self.output.files)
             self.names[base] = name
         return self.names[base]
 
@@ -590,7 +621,7 @@ class StreamWriter:
         vl = write(features, name, geom_type, self.source.unique_field, style,
                    load_style=self.output.load_style, numeric=self.source.numeric_fields,
                    gpkg_path=self.output.gpkg_path, group=self.output.prefix, prepared=prepared,
-                   seen=self.seen.get(name), added=self.added)
+                   seen=self.seen.get(name), added=self.added, files=self.output.files)
         if vl is None:
             return
         if name not in self.seen:
@@ -625,12 +656,25 @@ class StreamWriter:
         return out
 
     def finish(self) -> list:
-        """Wpis w metadanych każdej warstwy (ile dodało to pobranie); zwraca warstwy."""
+        """
+        Wpis w metadanych każdej warstwy (ile dodało to pobranie) i zapis plików; zwraca warstwy.
+        Nieudany zapis pliku = IOError (po próbie zapisu wszystkich warstw).
+        """
         info = {"url": self.source.url, "typename": self.source.typename, "scope": self.scope}
         layers = self.written()
-        for vl in layers:
-            stamp(vl, info, self.added.get(vl.name(), 0))
+        problems = []
+        for name, vl in self.layers.items():
+            if vl not in layers:
+                continue
+            stamp(vl, info, self.added.get(name, 0))
+            try:
+                filesmod.save(vl)
+            except IOError as exc:
+                log.error(f"[Warstwa] {name}: {exc}")
+                problems.append(str(exc))
         self.added = {}
+        if problems:
+            raise IOError("; ".join(problems))
         return layers
 
 

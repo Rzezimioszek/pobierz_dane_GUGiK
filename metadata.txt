@@ -8,7 +8,7 @@ qgisMinimumVersion=3.30
 qgisMaximumVersion=4.99
 supportsQt6=True
 description=Pobieranie danych z usług GUGiK: EGiB, RCN, PRG, PRNG, BDOT10k, siatki arkuszowe, pliki ze skorowidzów (ortofotomapa, LIDAR, NMT/NMPT, obrazy intensywności, mesh 3D), paczki BDOT10k, BDOO i modeli 3D budynków i drzew oraz powiatowe WFS z EZiUDP. Download data from Polish GUGiK services (cadastre, real estate prices, boundaries, place names, topographic data, 3D building models, sheet indexes).
-version=1.9.23
+version=1.9.24
 author=Główny Urząd Geodezji i Kartografii (GUGiK) - Łukasz Świątek
 email=uslugi.iip@gugik.gov.pl
 
@@ -37,6 +37,9 @@ repository=https://github.com/GlownyUrzadGeodezjiIKartografii/pobierz_dane_GUGiK
 hasProcessingProvider=yes
 # Uncomment the following line and add your changelog:
 changelog=
+	1.9.24:
+	- zapis także do FlatGeobuf, GeoParquet, Shapefile i GeoJSON (osobny plik na warstwę w wybranym folderze); na liście są tylko formaty obsługiwane przez daną instalację QGIS
+	- kolejne pobrania dopisują się do tych plików bez powtórzeń; nieudany zapis nie narusza dotychczasowego pliku
 	1.9.23:
 	- nowe warstwy: nowe budynki w BDOT10k (2018–2025), turbiny wiatrowe i strefy wyłączone wokół nich, siatki podziału arkuszowego (1:10 000–1:100 000)
 	- nowe skorowidze: obrazy intensywności i modele siatkowe 3D (mesh)
@@ -69,7 +72,7 @@ changelog=
 	Pełna historia zmian: https://github.com/GlownyUrzadGeodezjiIKartografii/pobierz_dane_GUGiK#historia-zmian
 
 # Tags are comma separated with spaces allowed
-tags=python,egib,gugik,wfs,pobieranie,pobieracz,uldk,powiat,download,kataster,bdot10k,3d,ogc api
+tags=geoparquet,flatgeobuf,geojson,shapefile,python,egib,gugik,wfs,pobieranie,pobieracz,uldk,powiat,download,kataster,bdot10k,3d,ogc api
 
 homepage=https://www.gov.pl/web/gugik
 category=Plugins

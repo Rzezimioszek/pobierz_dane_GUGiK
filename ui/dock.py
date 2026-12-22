@@ -238,13 +238,17 @@ class PD_GUGiKDock(QDockWidget):
         return not problem
 
     def _output_problem(self) -> str:
-        if self.output.rb_gpkg.isChecked() and not self.output.gpkg_path():
-            return tr("Wskaż plik GeoPackage w kroku 3 albo wybierz warstwy tymczasowe.")
+        if self.output.rb_file.isChecked() and not self.output.path():
+            return (tr("Wskaż plik GeoPackage w kroku 3 albo wybierz warstwy tymczasowe.")
+                    if self.output.format().key == "gpkg"
+                    else tr("Wskaż folder na pliki w kroku 3 albo wybierz warstwy tymczasowe."))
         return ""
 
     def _output_summary(self) -> str:
-        path = self.output.gpkg_path() if self.output.rb_gpkg.isChecked() else ""
-        text = os.path.basename(path) if path else tr("tymczasowe")
+        path = self.output.path() if self.output.rb_file.isChecked() else ""
+        text = os.path.basename(os.path.normpath(path)) if path else tr("tymczasowe")
+        if path and self.output.format().key != "gpkg":
+            text = f"{self.output.format().label} → {text}"
         prefix = layers.clean_prefix(self.output.ed_prefix.text())
         return f"{text} · {prefix}" if prefix else text
 
@@ -684,7 +688,12 @@ class PD_GUGiKDock(QDockWidget):
                 return
             if result.features:              # zadanie bez porcji (nie powinno się zdarzyć)
                 batch(tasks.Batch(result.features, result.prepared))
-            written = writer.finish()
+            try:
+                written = writer.finish()
+            except IOError as exc:           # nieudany zapis pliku – dane zostały w warstwie tymczasowej
+                row.finish(tr("Nie udało się zapisać wyników: ") + str(exc), ok=False)
+                self._batch["problems"] += 1
+                return
             n = writer.total - start_total
             names = ", ".join(lyr.name() for lyr in written)
             if result.too_large:

@@ -28,7 +28,7 @@ from qgis.PyQt.QtCore import pyqtSignal
 
 from .eziudp_client import EziudpClient
 from .bdsog_harmonizer import get_harmonizer
-from .core import gml, layers, net
+from .core import files, gml, layers, net
 from .core.i18n import mark, server_error, tr
 from .core.tiles import TileFetcher
 from .qt_compat import FIELD_STRING
@@ -527,15 +527,18 @@ class EziudpWfsTask(QgsTask):
             unique = item.get("unique", _unique_field(item["features"]))
             base = item["name"]
             if base not in self.names:
-                self.names[base] = (layers.unique_name(base, gpkg_path=self.output.gpkg_path)
+                self.names[base] = (layers.unique_name(base, gpkg_path=self.output.gpkg_path,
+                                                       files=self.output.files)
                                     if self.output.separate else base)
             vl = layers.write(item["features"], self.names[base], item["geom_type"], unique,
                               style=item["style"], load_style=self.output.load_style,
                               fields=item["fields"], gpkg_path=self.output.gpkg_path,
                               info=item.get("info"), group=self.output.prefix,
-                              prepared=item.get("prepared"))
+                              prepared=item.get("prepared"), files=self.output.files)
             if vl is not None and vl not in self._report.written:
                 self._report.written.append(vl)
+            if vl is not None:
+                files.save(vl)       # osobny plik na warstwę; dla innych zapisów nic nie robi
         except Exception as exc:
             msg = tr("Zapis warstwy {0} nie powiódł się: {1}").format(item['name'], exc)
             QgsMessageLog.logMessage(f"[EziudpWfsTask] {msg}", LOG_TAG, Qgis.MessageLevel.Critical)

@@ -56,7 +56,17 @@ Pobierane są obiekty leżące w zakresie albo częściowo w nim. Obiekty, któr
 
 ### 3. Jak zapisać
 
-- **Warstwy tymczasowe** albo **plik GeoPackage** – kolejne pobrania dopisują się do warstw bez powtórzeń.
+- **Warstwy tymczasowe** albo **pliki** – kolejne pobrania dopisują się do warstw bez powtórzeń. Do wyboru są formaty, które potrafi zapisać GDAL Twojej instalacji QGIS:
+
+  | Format | Zapis |
+  |---|---|
+  | GeoPackage | jeden plik na wszystkie warstwy; najlepszy przy wielu dopisywaniach |
+  | FlatGeobuf | folder, osobny plik na warstwę, z indeksem przestrzennym |
+  | GeoParquet | folder, osobny plik na warstwę; wymaga GDAL z biblioteką Arrow, bez niej nie ma go na liście |
+  | Shapefile | folder; nazwy pól skracane do 10 znaków, teksty do 254 bajtów |
+  | GeoJSON | folder; współrzędne w WGS 84 (EPSG:4326), pozostałe formaty w EPSG:2180 |
+
+  Poza GeoPackage plik jest zapisywany w całości na koniec pobierania; do tego czasu obiekty są w warstwie roboczej na mapie. Gdy zapis się nie uda (np. plik jest otwarty w innym programie), stary plik zostaje bez zmian, a dane w warstwie tymczasowej.
 - **Prefiks nazw**, np. `ProjektA` – warstwy `ProjektA_Dzialki`, `ProjektA_Budynki` w podgrupie *GUGiK/ProjektA*. Wygodne, gdy zbierasz dane do kilku zadań naraz.
 - **Każde pobranie w osobnej warstwie** – zamiast dopisywania, np. `Dzialki_1465_1`, `Dzialki_1465_2`.
 - **Domyślny styl** – warstwy dostają gotowe style QML.
@@ -150,7 +160,7 @@ Błędy i propozycje: [zgłoszenia na GitHubie](https://github.com/GlownyUrzadGe
 
 ## Historia zmian
 
-Najnowsza wersja: **1.9.23**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
+Najnowsza wersja: **1.9.24**. Każdą wersję można rozwinąć. W QGIS (*Wtyczki → Zarządzanie wtyczkami*) widać tylko krótkie podsumowanie bieżącego wydania.
 
 ### Co nowego od 1.3.0
 
@@ -163,7 +173,7 @@ Wersje 1.9.x to praktycznie nowa wtyczka – ta sama nazwa i ustawienia, nowy pa
 | **Pobieranie** | kaflami – bez luk w danych; obiekty pojawiają się na mapie w trakcie pobierania |
 | **Usługi powiatowe** | EZiUDP w tych samych trzech krokach, z użytkami gruntowymi i konturami klasyfikacyjnymi EGiB |
 | **Skorowidze** | arkusze na mapie, wybór kliknięciem, filtry rocznika i typu, rozmiar plików |
-| **Zapis** | warstwy tymczasowe lub GeoPackage, grupa GUGiK, prefiks nazw, osobne warstwy, metadane pobrania |
+| **Zapis** | warstwy tymczasowe, GeoPackage, FlatGeobuf, GeoParquet, Shapefile lub GeoJSON, grupa GUGiK, prefiks nazw, osobne warstwy, metadane pobrania |
 | **Processing** | algorytmy dla TERYT, zasięgu warstwy i listy ID |
 | **Język i sieć** | interfejs po polsku i angielsku; proxy z ustawień QGIS |
 | **Wymagania** | QGIS 3.30 lub nowszy, pełna zgodność z QGIS 4 |
@@ -171,6 +181,16 @@ Wersje 1.9.x to praktycznie nowa wtyczka – ta sama nazwa i ustawienia, nowy pa
 ### 1.9 — nowa wtyczka, droga do 2.0
 
 <details open>
+<summary><b>1.9.24</b> – Zapis do FlatGeobuf, GeoParquet, Shapefile i GeoJSON</summary>
+
+- **Nowe formaty zapisu** w kroku 3: FlatGeobuf, GeoParquet, Shapefile i GeoJSON – osobny plik na warstwę w wybranym folderze. Lista zawiera tylko formaty, które potrafi zapisać GDAL danej instalacji QGIS (GeoParquet wymaga biblioteki Arrow)
+- Kolejne pobrania dopisują się bez powtórzeń, także do plików z wcześniejszej sesji; działa też dla usług powiatowych i działki kliknięciem na mapie
+- Plik powstaje w całości na koniec pobierania i dopiero wtedy zastępuje poprzedni; przy błędzie stary plik zostaje, a dane są w warstwie tymczasowej
+- Shapefile: etykiety i style dopasowują się do skróconych nazw pól; GeoJSON: współrzędne w WGS 84
+
+</details>
+
+<details>
 <summary><b>1.9.23</b> – BDOT10k, siatki arkuszowe, paczki danych i modele 3D</summary>
 
 - **Nowe warstwy WFS:** nowe budynki w BDOT10k (osobno lata 2018–2025), turbiny wiatrowe i strefy wyłączone wokół nich, siatki podziału arkuszowego (9 siatek, 1:10 000–1:100 000)

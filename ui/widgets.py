@@ -20,7 +20,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from . import mark, tr
-from ..core import catalog, layers, tasks, uldk
+from ..core import catalog, files, layers, tasks, uldk
 from ..core.catalog import EGIB_DZIALKI_ATTRIBUTES
 from ..eziudp_wfs_task import AVAILABLE_LAYERS, AVAILABLE_LAYERS_BY_KEY
 from ..qt_compat import LAYER_FILTER_GEOMETRY
@@ -963,22 +963,38 @@ class OutputPicker(QWidget):
 
         self.rb_memory = QRadioButton(tr("Warstwy tymczasowe"))
         self.rb_memory.setToolTip(tr("Znikają po zamknięciu projektu, chyba że je zapiszesz."))
-        self.rb_gpkg = QRadioButton(tr("Plik GeoPackage:"))
+        self.rb_file = QRadioButton(tr("Pliki:"))
         grp = QButtonGroup(self)
         grp.addButton(self.rb_memory)
-        grp.addButton(self.rb_gpkg)
+        grp.addButton(self.rb_file)
         lay.addWidget(self.rb_memory)
         row = QHBoxLayout()
-        row.addWidget(self.rb_gpkg)
+        row.addWidget(self.rb_file)
+        self.cmb_format = QComboBox()
+        for f in files.available():         # tylko to, co zapisze GDAL tej instalacji QGIS
+            self.cmb_format.addItem(f.label, f.key)
+        row.addWidget(self.cmb_format, 1)
+        lay.addLayout(row)
+        # GeoPackage – jeden plik na wszystkie warstwy; pozostałe formaty – folder
         self.fw_gpkg = QgsFileWidget()
         self.fw_gpkg.setStorageMode(QgsFileWidget.StorageMode.SaveFile)
         self.fw_gpkg.setFilter("GeoPackage (*.gpkg)")
-        row.addWidget(self.fw_gpkg, 1)
-        lay.addLayout(row)
+        lay.addWidget(self.fw_gpkg)
+        self.fw_dir = QgsFileWidget()
+        self.fw_dir.setStorageMode(QgsFileWidget.StorageMode.GetDirectory)
+        self.fw_dir.setDialogTitle(tr("Folder na pliki warstw"))
+        self.fw_dir.lineEdit().setPlaceholderText(tr("Folder na pliki warstw"))
+        lay.addWidget(self.fw_dir)
+        self.format_hint = hint_label()
+        lay.addWidget(self.format_hint)
 
-        gpkg_mode = s.value(f"{SETTINGS}/output_mode", "memory", type=str) == "gpkg"
+        mode = s.value(f"{SETTINGS}/output_mode", "memory", type=str)
+        last = s.value(f"{SETTINGS}/output_format", "gpkg", type=str) if mode == "memory" else mode
         self.fw_gpkg.setFilePath(s.value(f"{SETTINGS}/gpkg_path", "", type=str))
-        (self.rb_gpkg if gpkg_mode else self.rb_memory).setChecked(True)
+        self.fw_dir.setFilePath(s.value(f"{SETTINGS}/output_dir", "", type=str))
+        known = self.cmb_format.findData(last)     # -1: format niedostępny w tej wersji QGIS
+        self.cmb_format.setCurrentIndex(max(0, known))
+        (self.rb_file if mode != "memory" and known >= 0 else self.rb_memory).setChecked(True)
 
         self.chk_style = QCheckBox(tr("Wczytaj domyślny styl"))
         self.chk_style.setChecked(s.value(f"{SETTINGS}/load_style", True, type=bool))
@@ -1040,7 +1056,8 @@ class OutputPicker(QWidget):
         lay.addWidget(self.list_attrs)
         self.btn_fields.toggled.connect(self._toggle_fields)
 
-        for sig in (self.rb_gpkg.toggled, self.fw_gpkg.fileChanged, self.chk_style.toggled,
+        for sig in (self.rb_file.toggled, self.cmb_format.currentIndexChanged, self.fw_gpkg.fileChanged,
+                    self.fw_dir.fileChanged, self.chk_style.toggled,
                     self.chk_separate.toggled, self.ed_prefix.textChanged,
                     self.cmb_package.currentIndexChanged, self.list_attrs.itemChanged):
             sig.connect(self._save)
@@ -1052,9 +1069,11 @@ class OutputPicker(QWidget):
 
     def _save(self, *_):
         s = QgsSettings()
-        path = self.gpkg_path()
-        s.setValue(f"{SETTINGS}/output_mode", "gpkg" if self.rb_gpkg.isChecked() and path else "memory")
-        s.setValue(f"{SETTINGS}/gpkg_path", path)
+        fmt, to_file = self.format(), self.rb_file.isChecked()
+        s.setValue(f"{SETTINGS}/output_mode", fmt.key if to_file and self.path() else "memory")
+        s.setValue(f"{SETTINGS}/output_format", fmt.key)
+        s.setValue(f"{SETTINGS}/gpkg_path", self.gpkg_path())
+        s.setValue(f"{SETTINGS}/output_dir", self.fw_dir.filePath().strip())
         s.setValue(f"{SETTINGS}/load_style", self.chk_style.isChecked())
         s.setValue(f"{SETTINGS}/separate_layers", self.chk_separate.isChecked())
         prefix = layers.clean_prefix(self.ed_prefix.text())
@@ -1063,8 +1082,19 @@ class OutputPicker(QWidget):
         self.prefix_hint.setVisible(bool(prefix))
         s.setValue(f"{SETTINGS}/powiat_method", self.cmb_package.currentData())
         s.setValue(f"{SETTINGS}/egib_fields", self.selected_attributes() or EGIB_DZIALKI_ATTRIBUTES)
-        self.fw_gpkg.setEnabled(self.rb_gpkg.isChecked())
+        self.cmb_format.setEnabled(to_file)
+        self.fw_gpkg.setVisible(to_file and fmt.key == "gpkg")
+        self.fw_dir.setVisible(to_file and fmt.key != "gpkg")
+        self.format_hint.setText(tr(fmt.note))
+        self.format_hint.setVisible(to_file)
         self.changed.emit()
+
+    def format(self) -> files.Format:
+        return files.by_key(self.cmb_format.currentData()) or files.GPKG
+
+    def path(self) -> str:
+        """Plik GeoPackage albo folder na pliki – zależnie od wybranego formatu."""
+        return self.gpkg_path() if self.format().key == "gpkg" else self.fw_dir.filePath().strip()
 
     def gpkg_path(self) -> str:
         path = self.fw_gpkg.filePath().strip()
@@ -1073,9 +1103,14 @@ class OutputPicker(QWidget):
         return path
 
     def output(self) -> layers.Output:
-        return layers.Output(self.gpkg_path() if self.rb_gpkg.isChecked() else None,
-                             self.chk_style.isChecked(), self.chk_separate.isChecked(),
-                             self.ed_prefix.text())
+        gpkg = folder = None
+        if self.rb_file.isChecked() and self.path():
+            if self.format().key == "gpkg":
+                gpkg = self.path()
+            else:
+                folder = files.Folder(self.path(), self.format())
+        return layers.Output(gpkg, self.chk_style.isChecked(), self.chk_separate.isChecked(),
+                             self.ed_prefix.text(), folder)
 
     def selected_attributes(self) -> Optional[list]:
         """None = wszystkie pola (bez propertyName w zapytaniu)."""
